@@ -161,22 +161,25 @@
         .filtro { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: .85rem; }
         .filtro input { flex: 1; min-width: 190px; }
         .conteo { color: var(--muted); font-size: .74rem; white-space: nowrap; }
-        .combo { position: relative; min-width: 190px; }
+        .combo { position: relative; min-width: 190px; display: inline-block; }
         .combo-trigger {
             width: 100%; display: flex; justify-content: space-between; align-items: center; gap: .6rem;
             padding: .55rem .7rem; border-radius: 10px; cursor: pointer; text-align: left;
             font: inherit; font-size: .84rem; color: var(--text);
             background: rgba(8, 14, 28, .85); border: 1px solid var(--line); transition: .18s;
+            position: relative; z-index: 2;
         }
         .combo-trigger:hover { border-color: rgba(34, 211, 238, .45); }
-        .combo-trigger.activo { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); }
+        .combo-trigger.activo { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); border-radius: 10px 10px 0 0; }
         .combo-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .combo-icono { color: var(--cyan); font-size: 1rem; line-height: 1; }
         .combo-panel {
-            position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0;
-            padding: .5rem; border-radius: 12px; background: #0d1529;
-            border: 1px solid rgba(34, 211, 238, .3);
-            box-shadow: 0 20px 45px rgba(2, 6, 23, .65); backdrop-filter: blur(12px);
+            position: absolute; z-index: 50; top: calc(100% + 8px); left: 0; right: 0;
+            padding: .4rem; border-radius: 0 0 12px 12px; background: #0b1224;
+            border: 1px solid rgba(34, 211, 238, .35);
+            border-top: 1px solid rgba(34, 211, 238, .35);
+            box-shadow: 0 20px 45px rgba(2, 6, 23, .7); backdrop-filter: blur(12px);
+            min-width: 100%;
         }
         .combo-buscar { width: 100%; margin-bottom: .45rem; }
         .combo-lista { display: grid; gap: .2rem; max-height: 220px; overflow-y: auto; }

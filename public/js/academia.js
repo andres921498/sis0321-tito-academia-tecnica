@@ -93,9 +93,19 @@ function inicializarCombo(id, opciones, valorInicial, placeholder, nombre) {
     </div>
     <input type="hidden" class="combo-valor" ${nombre ? `name="${esc(nombre)}"` : ''} value="${esc(valor)}">
   `;
-  document.getElementById(`${id}-trigger`).addEventListener('click', () => abrirCombo(id));
-  document.getElementById(`${id}-buscar`).addEventListener('input', () => renderOpcionesCombo(id));
+  document.getElementById(`${id}-trigger`).addEventListener('click', (e) => {
+    e.stopPropagation();
+    abrirCombo(id);
+});
+  document.getElementById(`${id}-buscar`).addEventListener('input', (e) => {
+    e.stopPropagation();
+    renderOpcionesCombo(id);
+    document.getElementById(`${id}-panel`).addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+  });
   document.getElementById(`${id}-lista`).addEventListener('click', (e) => {
+    e.stopPropagation();
     const opcion = e.target.closest('.combo-opcion');
     if (opcion) elegirCombo(id, opcion.dataset.valor);
   });
@@ -127,6 +137,9 @@ function abrirCombo(id) {
     const buscador = document.getElementById(`${id}-buscar`);
     if (buscador) { buscador.value = ''; buscador.focus(); }
     renderOpcionesCombo(id);
+    document.getElementById(`${id}-panel`).addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
   }
 }
 
