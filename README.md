@@ -45,7 +45,7 @@ curl http://127.0.0.1:8080/api/resumen
 
 | Vista | URL | Qué permite |
 |---|---|---|
-| Gestor Académico | <http://127.0.0.1:8080/> o `/gestor` | Resumen H8, ocupación, alertas, CRUD de cursos, CRUD de estudiantes, inscripciones y bajas; filtros de búsqueda, ordenamiento por columnas y exportar CSV por tabla |
+| Gestor Académico | <http://127.0.0.1:8080/> o `/gestor` | Resumen H8, ocupación, alertas, CRUD de cursos, CRUD de estudiantes, inscripciones y bajas; navegación por tarjetas de sección, filtros de búsqueda, ordenamiento por columnas y exportar CSV por tabla |
 | Estudiante | <http://127.0.0.1:8080/estudiante> | Elegir estudiante con “Actuar como”, ver sus inscripciones, inscribirse; filtros de búsqueda en mis inscripciones |
 
 El selector de estudiante usa un parámetro en la URL (`/estudiante?cedula=1000001`), por lo que cambiar de actor es una sola petición GET. El estudiante **no registra bajas**: solo consulta su estado y se inscribe; las bajas son exclusivas del gestor.
@@ -127,6 +127,7 @@ docker/entrypoint.sh       Arranque y preparación
 - Evidencia Sprint 6: `docs/evidencias/avance6-ancho-y-seed.md`
 - Evidencia Sprint 7: `docs/evidencias/avance7-combos-filtros.md`
 - Evidencia Sprint 8: `docs/evidencias/avance8-exportacion-ordenamiento.md`
+- Evidencia Sprint 9: `docs/evidencias/avance9-tarjetas-seccion.md`
 - SQL y ERD originales: `database/sql/`
 - Instrucciones del docente: `docs/instrucciones/`
 
