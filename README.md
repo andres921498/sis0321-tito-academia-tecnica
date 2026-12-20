@@ -123,6 +123,7 @@ docker/entrypoint.sh       Arranque y preparación
 - Evidencia Sprint 2: `docs/evidencias/avance2-h5-h8.md`
 - Evidencia Sprint 3: `docs/evidencias/avance3-vistas-crud.md`
 - Evidencia Sprint 4: `docs/evidencias/avance4-ajustes-front.md`
+- Evidencia Sprint 5: `docs/evidencias/avance5-dashboard.md`
 - SQL y ERD originales: `database/sql/`
 - Instrucciones del docente: `docs/instrucciones/`
 
