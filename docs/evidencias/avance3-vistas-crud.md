@@ -8,9 +8,11 @@
 | Actor | URL | Mecanismo |
 |---|---|---|
 | Gestor Académico | `/` o `/gestor` | Vista por defecto, sin credenciales |
-| Estudiante | `/estudiante` | Selector “Actuar como” guardado en sesión (`SESSION_DRIVER=file`) |
+| Estudiante | `/estudiante?cedula=1000003` | Selector “Actuar como” mediante parámetro en la URL; sin sesión ni contraseña |
 
-`POST /estudiante/actuar` con `cedula=1000003` cambia el actor; `GET /estudiante/salir` lo restablece. Verificado con cookies: la vista pasó de `1000001` a `1000003` y luego volvió a `1000001`.
+El cambio de actor es una sola petición GET: al elegir otra cédula se navega a `/estudiante?cedula=…`. Verificado: la vista pasó de `1000001` a `1000003`.
+
+**Nota:** la baja desde la vista estudiante se retiró en el Sprint 4; solo el gestor registra bajas.
 
 ## 2. CRUD implementado
 
@@ -18,8 +20,8 @@
 |---|---|---|---|---|---|
 | `curso` | `POST /api/cursos` | `GET /api/cursos` | `PATCH /api/cursos/{id}` | `DELETE /api/cursos/{id}` | No elimina si tiene inscripciones (`409 curso_con_inscripciones`) |
 | `estudiante` | `POST /api/estudiantes` | `GET /api/estudiantes` | `PATCH /api/estudiantes/{id}` | `DELETE /api/estudiantes/{id}` | No elimina si tiene inscripciones (`409 estudiante_con_inscripciones`) |
-| `inscripcion` | `POST /api/inscripciones` | `GET /api/inscripciones?cedula=…` | — | Baja lógica `POST …/baja` | Evita duplicados activos (`409 inscripcion_duplicada`) |
-| `baja` | Vía baja de inscripción | `GET /api/bajas` | — | — | Historial inmutable |
+| `inscripcion` | `POST /api/inscripciones` | `GET /api/inscripciones?cedula=…` | — | Baja lógica `POST …/baja` (solo gestor) | Evita duplicados activos (`409 inscripcion_duplicada`) |
+| `baja` | Vía baja del gestor | `GET /api/bajas` | — | — | Historial inmutable; el estudiante no puede crearla |
 
 ## 3. Pruebas ejecutadas
 
@@ -35,8 +37,7 @@ PATCH /api/cursos/{id}                     => 200
 DELETE /api/cursos/{id} (sin insc.)        => 200
 POST /api/inscripciones {curso, 1000011}   => 201
 GET  /api/inscripciones?cedula=1000011     => 200, 1 registro
-POST baja con cedula ajena 1000012         => 404 inscripcion_inexistente
-POST baja con cedula correcta 1000011      => 204
+POST baja desde el gestor                  => 204
 POST baja repetida                         => 409 baja_duplicada
 GET  /api/bajas                            => 200 con el motivo
 DELETE curso con inscripciones             => 409 curso_con_inscripciones

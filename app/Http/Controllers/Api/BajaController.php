@@ -20,10 +20,9 @@ class BajaController extends Controller
     {
         $data = $request->validate([
             'motivo' => ['required', 'string', 'max:200'],
-            'cedula' => ['sometimes', 'nullable', 'string', 'max:20'],
         ]);
 
-        $this->service->darBaja($id, $data['motivo'], $data['cedula'] ?? null);
+        $this->service->darBaja($id, $data['motivo']);
 
         return response()->json(null, 204);
     }

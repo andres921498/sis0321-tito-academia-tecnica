@@ -4,14 +4,12 @@ use App\Http\Controllers\CursoController;
 use App\Http\Controllers\EstudianteController;
 use Illuminate\Support\Facades\Route;
 
-// Actor 1: gestor académico (sin login; vista de administración).
+// Actor 1: gestor académico (sin login).
 Route::get('/', [CursoController::class, 'index']);
 Route::get('/gestor', [CursoController::class, 'index']);
 
-// Actor 2: estudiante (simulación con sesión, sin contraseña).
+// Actor 2: estudiante. La cédula viaja en la URL (?cedula=1000001); sin sesión ni login.
 Route::get('/estudiante', [EstudianteController::class, 'index']);
-Route::post('/estudiante/actuar', [EstudianteController::class, 'actuar']);
-Route::get('/estudiante/salir', [EstudianteController::class, 'salir']);
 
 Route::get('/salud', fn () => response()->json([
     'ok' => true,

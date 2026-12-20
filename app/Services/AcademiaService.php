@@ -307,19 +307,13 @@ class AcademiaService
 
     // ------------------------------------------------------------------- Baja
 
-    public function darBaja(string $inscripcionId, string $motivo, ?string $cedula = null): void
+    public function darBaja(string $inscripcionId, string $motivo): void
     {
-        DB::transaction(function () use ($inscripcionId, $motivo, $cedula): void {
-            $sql = 'SELECT i.id FROM inscripcion i WHERE i.id = ?';
-            $params = [$inscripcionId];
-
-            if ($cedula !== null) {
-                $sql .= ' AND i.estudiante_id = (SELECT id FROM estudiante WHERE cedula = ?)';
-                $params[] = $cedula;
-            }
-            $sql .= ' FOR UPDATE';
-
-            $inscripcion = DB::selectOne($sql, $params);
+        DB::transaction(function () use ($inscripcionId, $motivo): void {
+            $inscripcion = DB::selectOne(
+                'SELECT id FROM inscripcion WHERE id = ? FOR UPDATE',
+                [$inscripcionId]
+            );
             if (!$inscripcion) {
                 throw new BusinessException('inscripcion_inexistente', 'Inscripción no encontrada.', 404);
             }

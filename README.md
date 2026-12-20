@@ -39,6 +39,8 @@ curl http://127.0.0.1:8080/salud
 curl http://127.0.0.1:8080/api/resumen
 ```
 
+> **Rendimiento:** el código se copia dentro de la imagen (sin montar `.:/app`) para que `vendor/` no se lea desde el sistema de archivos de Windows, y `PHP_CLI_SERVER_WORKERS=4` permite varias peticiones simultáneas. Después de cambiar código, ejecuta `docker compose up -d --build`.
+
 ## Vistas web (sin login)
 
 | Vista | URL | Qué permite |
@@ -46,7 +48,7 @@ curl http://127.0.0.1:8080/api/resumen
 | Gestor Académico | <http://127.0.0.1:8080/> o `/gestor` | Resumen H8, ocupación, alertas, CRUD de cursos, CRUD de estudiantes, inscripciones y bajas |
 | Estudiante | <http://127.0.0.1:8080/estudiante> | Elegir estudiante con “Actuar como”, ver sus inscripciones, inscribirse y darse de baja |
 
-El selector de estudiante guarda la cédula en sesión (`SESSION_DRIVER=file`); `/estudiante/salir` vuelve al gestor.
+El selector de estudiante usa un parámetro en la URL (`/estudiante?cedula=1000001`), por lo que cambiar de actor es una sola petición GET. El estudiante **no registra bajas**: solo consulta su estado y se inscribe; las bajas son exclusivas del gestor.
 
 ## Endpoints API
 
@@ -54,7 +56,7 @@ El selector de estudiante guarda la cédula en sesión (`SESSION_DRIVER=file`); 
 |---|---|---|
 | POST | `/api/cursos` | Registrar curso (H1) |
 | POST | `/api/inscripciones` | Registrar inscripción usando `estudiante_cedula` (H2) |
-| POST | `/api/inscripciones/{id}/baja` | Registrar baja (H3) |
+| POST | `/api/inscripciones/{id}/baja` | Registrar baja (H3, solo gestor) |
 | GET | `/api/cursos` | Ocupación derivada por curso (H4) |
 | PATCH | `/api/cursos/{id}/minimo` | Configurar umbral de apertura (H5) |
 | GET | `/api/alertas` | Alertas con brecha; igualdad y NULL no alertan (H6) |
@@ -120,6 +122,7 @@ docker/entrypoint.sh       Arranque y preparación
 - Evidencia Sprint 1: `docs/evidencias/avance1-h1-h4.md`
 - Evidencia Sprint 2: `docs/evidencias/avance2-h5-h8.md`
 - Evidencia Sprint 3: `docs/evidencias/avance3-vistas-crud.md`
+- Evidencia Sprint 4: `docs/evidencias/avance4-ajustes-front.md`
 - SQL y ERD originales: `database/sql/`
 - Instrucciones del docente: `docs/instrucciones/`
 
@@ -149,14 +152,12 @@ POST /api/inscripciones
 
 Cédulas cargadas: `1000001` a `1000010`. En el panel hay un autocompletado con `1000001 — Estudiante 1`, etc.
 
-En la vista estudiante, la baja envía además `cedula` para que el servicio verifique que la inscripción pertenece a ese actor:
+La baja es una operación exclusiva del gestor y no requiere `cedula`:
 
 ```json
 POST /api/inscripciones/{id}/baja
-{ "motivo": "Baja solicitada por el estudiante", "cedula": "1000001" }
+{ "motivo": "Baja registrada por coordinación" }
 ```
-
-El gestor no envía `cedula` y puede dar de baja cualquier inscripción.
 
 ## Comandos útiles
 

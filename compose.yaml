@@ -39,10 +39,9 @@ services:
       SESSION_DRIVER: file
       CACHE_STORE: file
       QUEUE_CONNECTION: sync
+      PHP_CLI_SERVER_WORKERS: "4"
     ports:
       - "127.0.0.1:8080:8080"
-    volumes:
-      - .:/app
     networks:
       - academia
 
