@@ -2,6 +2,7 @@ const toast = document.getElementById('toast');
 let toastTimer;
 const datos = { cursos: [], alertas: [], resumen: {}, estudiantes: [], inscripciones: [], bajas: [], mis: [] };
 const combos = {};
+const sortState = { cursos: null, estudiantes: null, inscripciones: null, bajas: null, mis: null };
 
 function notify(texto, exito = true) {
   if (!toast) return;
@@ -279,32 +280,129 @@ function renderKpisEstudiante(mis, cursos, resumen) {
   setText('kpi-mis-alertas', resumen.cursos_en_alerta);
 }
 
+function aplicarOrdenamiento(tabla, items) {
+  const s = sortState[tabla];
+  if (!s) return items;
+  const dir = s.dir === 'asc' ? 1 : -1;
+  return [...items].sort((a, b) => {
+    const va = String(a[s.col] ?? '').toLowerCase();
+    const vb = String(b[s.col] ?? '').toLowerCase();
+    if (va < vb) return -1 * dir;
+    if (va > vb) return 1 * dir;
+    return 0;
+  });
+}
+
+function ordenarPor(tabla, columna) {
+  const s = sortState[tabla];
+  if (s && s.col === columna) {
+    s.dir = s.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    sortState[tabla] = { col: columna, dir: 'asc' };
+  }
+  renderTablas();
+}
+
+function exportarCSV(tabla) {
+  let items, encabezados, nombreArchivo;
+  const filtroTexto = textoFiltro(tabla);
+
+  if (tabla === 'cursos') {
+    items = filtrar(datos.cursos, filtroTexto, ['nombre']);
+    encabezados = ['Curso', 'Ocupadas', 'Capacidad', 'Nivel', 'Estado'];
+    nombreArchivo = 'cursos';
+  } else if (tabla === 'estudiantes') {
+    items = filtrar(datos.estudiantes, filtroTexto, ['cedula', 'nombre', 'email']);
+    encabezados = ['Cédula', 'Nombre', 'Correo'];
+    nombreArchivo = 'estudiantes';
+  } else if (tabla === 'inscripciones') {
+    items = datos.inscripciones.map((i) => ({
+      ...i, estado: i.dada_de_baja ? 'de baja' : 'vigente',
+    }));
+    items = filtrar(items, filtroTexto, ['cedula', 'estudiante', 'curso', 'estado', 'motivo']);
+    encabezados = ['Cédula', 'Estudiante', 'Curso', 'Fecha', 'Estado', 'Motivo'];
+    nombreArchivo = 'inscripciones';
+  } else if (tabla === 'bajas') {
+    items = filtrar(datos.bajas, filtroTexto, ['cedula', 'estudiante', 'curso', 'motivo']);
+    encabezados = ['Cédula', 'Estudiante', 'Curso', 'Fecha baja', 'Motivo'];
+    nombreArchivo = 'bajas';
+  } else {
+    return;
+  }
+
+  items = aplicarOrdenamiento(tabla, items);
+
+  const filas = items.map((item) => {
+    if (tabla === 'cursos') {
+      return [item.nombre, item.ocupadas, item.capacidad,
+        `${pct(item.ocupadas, item.capacidad)}%`,
+        Number(item.ocupadas) < Number(item.minimo_apertura ?? 0) ? 'BAJO MÍNIMO' : 'EN NIVEL'];
+    }
+    if (tabla === 'estudiantes') {
+      return [item.cedula, item.nombre, item.email];
+    }
+    if (tabla === 'inscripciones') {
+      return [item.cedula, item.estudiante, item.curso, item.fecha_inscripcion, item.estado, item.motivo ?? ''];
+    }
+    if (tabla === 'bajas') {
+      return [item.cedula, item.estudiante, item.curso, item.fecha_baja, item.motivo];
+    }
+    return [];
+  });
+
+  const csv = [encabezados, ...filas]
+    .map((fila) => fila.map((celda) => {
+      const texto = String(celda ?? '');
+      if (texto.includes(',') || texto.includes('"') || texto.includes('\n')) {
+        return '"' + texto.replace(/"/g, '""') + '"';
+      }
+      return texto;
+    }).join(','))
+    .join('\r\n');
+
+  const bom = '\uFEFF';
+  const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${nombreArchivo}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  notify(`CSV exportado: ${a.download}`, true);
+}
+
 function renderTablas() {
   if (document.getElementById('tabla-cursos-body')) {
-    const cursos = filtrar(datos.cursos, textoFiltro('cursos'), ['nombre']);
+    const cursos = aplicarOrdenamiento('cursos',
+      filtrar(datos.cursos, textoFiltro('cursos'), ['nombre']));
     renderCursos(cursos);
     setText('conteo-cursos', `${cursos.length} de ${datos.cursos.length}`);
 
-    const estudiantes = filtrar(datos.estudiantes, textoFiltro('estudiantes'), ['cedula', 'nombre', 'email']);
+    const estudiantes = aplicarOrdenamiento('estudiantes',
+      filtrar(datos.estudiantes, textoFiltro('estudiantes'), ['cedula', 'nombre', 'email']));
     renderEstudiantes(estudiantes);
     setText('conteo-estudiantes', `${estudiantes.length} de ${datos.estudiantes.length}`);
 
-    const inscripciones = datos.inscripciones.map((i) => ({
-      ...i, estado: i.dada_de_baja ? 'de baja' : 'vigente',
-    }));
-    const inscFiltradas = filtrar(inscripciones, textoFiltro('inscripciones'),
-      ['cedula', 'estudiante', 'curso', 'estado', 'motivo']);
-    renderInscripciones(inscFiltradas);
-    setText('conteo-inscripciones', `${inscFiltradas.length} de ${datos.inscripciones.length}`);
+    const inscripciones = aplicarOrdenamiento('inscripciones',
+      filtrar(datos.inscripciones.map((i) => ({
+        ...i, estado: i.dada_de_baja ? 'de baja' : 'vigente',
+      })), textoFiltro('inscripciones'),
+      ['cedula', 'estudiante', 'curso', 'estado', 'motivo']));
+    renderInscripciones(inscripciones);
+    setText('conteo-inscripciones', `${inscripciones.length} de ${datos.inscripciones.length}`);
 
-    const bajas = filtrar(datos.bajas, textoFiltro('bajas'), ['cedula', 'estudiante', 'curso', 'motivo']);
+    const bajas = aplicarOrdenamiento('bajas',
+      filtrar(datos.bajas, textoFiltro('bajas'), ['cedula', 'estudiante', 'curso', 'motivo']));
     renderBajas(bajas);
     setText('conteo-bajas', `${bajas.length} de ${datos.bajas.length}`);
   } else if (document.getElementById('mis-inscripciones-body')) {
     const mis = datos.mis.map((i) => ({
       ...i, estado: i.dada_de_baja ? 'de baja' : 'vigente',
     }));
-    const filtradas = filtrar(mis, textoFiltro('mis'), ['curso', 'estado', 'fecha_inscripcion']);
+    const filtradas = aplicarOrdenamiento('mis',
+      filtrar(mis, textoFiltro('mis'), ['curso', 'estado', 'fecha_inscripcion']));
     renderMisInscripciones(filtradas);
     setText('conteo-mis', `${filtradas.length} de ${datos.mis.length}`);
   }
@@ -511,6 +609,14 @@ document.querySelectorAll('[data-limpiar]').forEach((boton) => {
     const input = document.querySelector(`[data-filtro="${boton.dataset.limpiar}"]`);
     if (input) input.value = '';
     renderTablas();
+  });
+});
+document.querySelectorAll('th[data-sort]').forEach((th) => {
+  th.addEventListener('click', () => {
+    const tbody = th.closest('table')?.querySelector('tbody');
+    const tabla = tbody?.id?.replace('tabla-', '').replace('-body', '') || '';
+    const columna = th.dataset.sort;
+    if (tabla && columna) ordenarPor(tabla, columna);
   });
 });
 

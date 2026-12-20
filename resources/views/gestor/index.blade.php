@@ -27,11 +27,19 @@
             <div class="filtro">
                 <input data-filtro="cursos" placeholder="Buscar curso por nombre…">
                 <button class="btn btn-sm" data-limpiar="cursos">Todos</button>
+                <button class="btn btn-sm btn-primary" onclick="exportarCSV('cursos')">Exportar CSV</button>
                 <span class="conteo" id="conteo-cursos"></span>
             </div>
             <div class="tabla-wrap">
                 <table>
-                    <thead><tr><th>Curso</th><th>Ocupadas</th><th>Capacidad</th><th>Nivel</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <thead><tr>
+                        <th data-sort="nombre">Curso ▲▼</th>
+                        <th data-sort="ocupadas">Ocupadas ▲▼</th>
+                        <th data-sort="capacidad">Capacidad ▲▼</th>
+                        <th data-sort="ocupadas">Nivel ▲▼</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr></thead>
                     <tbody id="tabla-cursos-body"></tbody>
                 </table>
             </div>
@@ -54,6 +62,7 @@
             <div class="filtro">
                 <input data-filtro="estudiantes" placeholder="Buscar por cédula, nombre o correo…">
                 <button class="btn btn-sm" data-limpiar="estudiantes">Todos</button>
+                <button class="btn btn-sm btn-primary" onclick="exportarCSV('estudiantes')">Exportar CSV</button>
                 <span class="conteo" id="conteo-estudiantes"></span>
             </div>
             <input type="hidden" id="estudiante-edit-id">
@@ -66,7 +75,12 @@
             </div>
             <div class="tabla-wrap" style="margin-top:.9rem">
                 <table>
-                    <thead><tr><th>Cédula</th><th>Nombre</th><th>Correo</th><th>Acciones</th></tr></thead>
+                    <thead><tr>
+                        <th data-sort="cedula">Cédula ▲▼</th>
+                        <th data-sort="nombre">Nombre ▲▼</th>
+                        <th data-sort="email">Correo ▲▼</th>
+                        <th>Acciones</th>
+                    </tr></thead>
                     <tbody id="tabla-estudiantes-body"></tbody>
                 </table>
             </div>
@@ -77,6 +91,7 @@
             <div class="filtro">
                 <input data-filtro="inscripciones" placeholder="Buscar por cédula, estudiante o curso…">
                 <button class="btn btn-sm" data-limpiar="inscripciones">Todas</button>
+                <button class="btn btn-sm btn-primary" onclick="exportarCSV('inscripciones')">Exportar CSV</button>
                 <span class="conteo" id="conteo-inscripciones"></span>
             </div>
             <div class="form-row">
@@ -86,7 +101,13 @@
             </div>
             <div class="tabla-wrap" style="margin-top:.9rem">
                 <table>
-                    <thead><tr><th>Estudiante</th><th>Curso</th><th>Fecha</th><th>Estado</th><th>Baja</th></tr></thead>
+                    <thead><tr>
+                        <th data-sort="estudiante">Estudiante ▲▼</th>
+                        <th data-sort="curso">Curso ▲▼</th>
+                        <th data-sort="fecha_inscripcion">Fecha ▲▼</th>
+                        <th>Estado</th>
+                        <th>Baja</th>
+                    </tr></thead>
                     <tbody id="tabla-inscripciones-body"></tbody>
                 </table>
             </div>
@@ -97,11 +118,17 @@
             <div class="filtro">
                 <input data-filtro="bajas" placeholder="Buscar por cédula, curso o motivo…">
                 <button class="btn btn-sm" data-limpiar="bajas">Todas</button>
+                <button class="btn btn-sm btn-primary" onclick="exportarCSV('bajas')">Exportar CSV</button>
                 <span class="conteo" id="conteo-bajas"></span>
             </div>
             <div class="tabla-wrap">
                 <table>
-                    <thead><tr><th>Estudiante</th><th>Curso</th><th>Fecha baja</th><th>Motivo</th></tr></thead>
+                    <thead><tr>
+                        <th data-sort="estudiante">Estudiante ▲▼</th>
+                        <th data-sort="curso">Curso ▲▼</th>
+                        <th data-sort="fecha_baja">Fecha baja ▲▼</th>
+                        <th data-sort="motivo">Motivo ▲▼</th>
+                    </tr></thead>
                     <tbody id="tabla-bajas-body"></tbody>
                 </table>
             </div>
