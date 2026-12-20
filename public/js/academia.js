@@ -155,10 +155,10 @@ document.addEventListener('click', (e) => {
 
 function mostrarSeccion(id) {
   seccionActiva = id;
-  document.querySelectorAll('[data-seccion]').forEach(el => el.classList.remove('activa'));
-  document.querySelector(`[data-seccion="${id}"]`).classList.add('activa');
   document.querySelectorAll('.tarjeta-seccion').forEach(t => t.classList.remove('activa'));
   document.querySelector(`.tarjeta-seccion[data-seccion="${id}"]`)?.classList.add('activa');
+  document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
+  document.querySelector(`.seccion[data-seccion="${id}"]`)?.classList.add('activa');
   renderTablas();
 }
 
