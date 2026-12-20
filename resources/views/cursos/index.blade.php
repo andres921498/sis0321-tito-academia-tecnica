@@ -53,7 +53,12 @@
         <select id="curso-id">
             @foreach ($cursos as $curso)<option value="{{ $curso->id }}">{{ $curso->nombre }}</option>@endforeach
         </select>
-        <input id="estudiante-id" placeholder="ID de estudiante (UUID)">
+        <input id="estudiante-cedula" list="cedulas" placeholder="Cédula de identidad (ej. 1000001)">
+        <datalist id="cedulas">
+            @foreach ($estudiantes as $estudiante)
+                <option value="{{ $estudiante->cedula }}">{{ $estudiante->nombre }}</option>
+            @endforeach
+        </datalist>
         <button onclick="inscribir()">Inscribir estudiante</button>
     </div>
     <div class="form-row">

@@ -46,7 +46,7 @@ Panel web: <http://127.0.0.1:8080>
 | Método | Ruta | Propósito |
 |---|---|---|
 | POST | `/api/cursos` | Registrar curso (H1) |
-| POST | `/api/inscripciones` | Registrar inscripción (H2) |
+| POST | `/api/inscripciones` | Registrar inscripción usando `estudiante_cedula` (H2) |
 | POST | `/api/inscripciones/{id}/baja` | Registrar baja (H3) |
 | GET | `/api/cursos` | Ocupación derivada por curso (H4) |
 | PATCH | `/api/cursos/{id}/minimo` | Configurar umbral de apertura (H5) |
@@ -103,6 +103,32 @@ docker/entrypoint.sh       Arranque y preparación
 - Evidencia Sprint 2: `docs/evidencias/avance2-h5-h8.md`
 - SQL y ERD originales: `database/sql/`
 - Instrucciones del docente: `docs/instrucciones/`
+
+## Conexión desde DBeaver
+
+El servicio `db` publica el puerto `5432` en `localhost`. Datos de conexión:
+
+| Campo | Valor |
+|---|---|
+| Host | `localhost` |
+| Port | `5432` |
+| Database | `academia` |
+| User | `academia` |
+| Password | `academia` |
+| SSL | Deshabilitado |
+
+En DBeaver: **New Database Connection → PostgreSQL → Next →** completa los campos y prueba con **Test Connection**.
+
+## Estudiantes y cédula
+
+La tabla `estudiante` tiene `cedula VARCHAR(20) UNIQUE`. El sistema busca al estudiante por ese dato, no por el UUID interno:
+
+```json
+POST /api/inscripciones
+{ "curso_id": "...", "estudiante_cedula": "1000001" }
+```
+
+Cédulas cargadas: `1000001` a `1000010`. En el panel hay un autocompletado con `1000001 — Estudiante 1`, etc.
 
 ## Comandos útiles
 

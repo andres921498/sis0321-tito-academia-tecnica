@@ -42,7 +42,7 @@ async function inscribir() {
       method: 'POST',
       body: JSON.stringify({
         curso_id: document.getElementById('curso-id').value,
-        estudiante_id: document.getElementById('estudiante-id').value,
+        estudiante_cedula: document.getElementById('estudiante-cedula').value,
       }),
     });
     show('Inscripción registrada. Recargando…');

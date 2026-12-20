@@ -12,7 +12,7 @@ class Estudiante extends Model
     protected $keyType = 'string';
     public $timestamps = false;
 
-    protected $fillable = ['id', 'nombre', 'email'];
+    protected $fillable = ['id', 'cedula', 'nombre', 'email'];
 
     public function inscripciones(): HasMany
     {

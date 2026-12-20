@@ -11,17 +11,17 @@ DELETE FROM curso;
 -- ============================================================================
 -- Estudiantes (actor que se inscribe)
 -- ============================================================================
-INSERT INTO estudiante (id, nombre, email) VALUES
-('s1111111-1111-1111-1111-111111111111', 'Estudiante 1', 'est1@academia.edu'),
-('s2222222-2222-2222-2222-222222222222', 'Estudiante 2', 'est2@academia.edu'),
-('s3333333-3333-3333-3333-333333333333', 'Estudiante 3', 'est3@academia.edu'),
-('s4444444-4444-4444-4444-444444444444', 'Estudiante 4', 'est4@academia.edu'),
-('s5555555-5555-5555-5555-555555555555', 'Estudiante 5', 'est5@academia.edu'),
-('s6666666-6666-6666-6666-666666666666', 'Estudiante 6', 'est6@academia.edu'),
-('s7777777-7777-7777-7777-777777777777', 'Estudiante 7', 'est7@academia.edu'),
-('s8888888-8888-8888-8888-888888888888', 'Estudiante 8', 'est8@academia.edu'),
-('s9999999-9999-9999-9999-999999999999', 'Estudiante 9', 'est9@academia.edu'),
-('s0000000-0000-0000-0000-000000000000', 'Estudiante 10', 'est10@academia.edu');
+INSERT INTO estudiante (id, cedula, nombre, email) VALUES
+('s1111111-1111-1111-1111-111111111111', '1000001', 'Estudiante 1', 'est1@academia.edu'),
+('s2222222-2222-2222-2222-222222222222', '1000002', 'Estudiante 2', 'est2@academia.edu'),
+('s3333333-3333-3333-3333-333333333333', '1000003', 'Estudiante 3', 'est3@academia.edu'),
+('s4444444-4444-4444-4444-444444444444', '1000004', 'Estudiante 4', 'est4@academia.edu'),
+('s5555555-5555-5555-5555-555555555555', '1000005', 'Estudiante 5', 'est5@academia.edu'),
+('s6666666-6666-6666-6666-666666666666', '1000006', 'Estudiante 6', 'est6@academia.edu'),
+('s7777777-7777-7777-7777-777777777777', '1000007', 'Estudiante 7', 'est7@academia.edu'),
+('s8888888-8888-8888-8888-888888888888', '1000008', 'Estudiante 8', 'est8@academia.edu'),
+('s9999999-9999-9999-9999-999999999999', '1000009', 'Estudiante 9', 'est9@academia.edu'),
+('s0000000-0000-0000-0000-000000000000', '1000010', 'Estudiante 10', 'est10@academia.edu');
 
 -- ============================================================================
 -- Cursos

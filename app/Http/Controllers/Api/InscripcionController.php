@@ -15,10 +15,10 @@ class InscripcionController extends Controller
     {
         $data = $request->validate([
             'curso_id' => ['required', 'string'],
-            'estudiante_id' => ['required', 'string'],
+            'estudiante_cedula' => ['required', 'string', 'max:20'],
         ]);
 
-        $this->service->inscribir($data['curso_id'], $data['estudiante_id']);
+        $this->service->inscribir($data['curso_id'], $data['estudiante_cedula']);
 
         return response()->json(['message' => 'Inscripción registrada.'], 201);
     }

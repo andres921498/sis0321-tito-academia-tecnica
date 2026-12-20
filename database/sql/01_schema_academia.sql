@@ -16,6 +16,7 @@ CREATE TABLE curso (
 -- Tabla 2: estudiante (actor que se inscribe)
 CREATE TABLE estudiante (
     id      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    cedula  VARCHAR(20) NOT NULL UNIQUE,
     nombre  VARCHAR(150) NOT NULL,
     email   VARCHAR(150) NOT NULL UNIQUE,
     created_at TIMESTAMP NOT NULL DEFAULT now()

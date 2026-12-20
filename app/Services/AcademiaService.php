@@ -29,6 +29,11 @@ class AcademiaService
         return DB::select('SELECT * FROM v_alertas ORDER BY brecha DESC, nombre ASC');
     }
 
+    public function listarEstudiantes(): array
+    {
+        return DB::select('SELECT cedula, nombre FROM estudiante ORDER BY cedula ASC');
+    }
+
     public function crearCurso(string $nombre, int $capacidad, ?int $minimoApertura): array
     {
         if (trim($nombre) === '') {
@@ -76,17 +81,21 @@ class AcademiaService
         ]);
     }
 
-    public function inscribir(string $cursoId, string $estudianteId): void
+    public function inscribir(string $cursoId, string $cedula): void
     {
-        DB::transaction(function () use ($cursoId, $estudianteId): void {
+        DB::transaction(function () use ($cursoId, $cedula): void {
             $curso = DB::selectOne('SELECT id, nombre, capacidad FROM curso WHERE id = ? FOR UPDATE', [$cursoId]);
             if (!$curso) {
                 throw new BusinessException('curso_inexistente', 'Curso no encontrado.', 404);
             }
 
-            $estudiante = DB::selectOne('SELECT id FROM estudiante WHERE id = ?', [$estudianteId]);
+            $estudiante = DB::selectOne('SELECT id, nombre FROM estudiante WHERE cedula = ?', [$cedula]);
             if (!$estudiante) {
-                throw new BusinessException('estudiante_inexistente', 'Estudiante no encontrado.', 404);
+                throw new BusinessException(
+                    'estudiante_inexistente',
+                    "No existe un estudiante con la cédula «{$cedula}».",
+                    404
+                );
             }
 
             $ocupadas = (int) DB::selectOne(
@@ -105,7 +114,7 @@ class AcademiaService
             DB::table('inscripcion')->insert([
                 'id' => (string) Str::uuid(),
                 'curso_id' => $cursoId,
-                'estudiante_id' => $estudianteId,
+                'estudiante_id' => $estudiante->id,
                 'fecha_inscripcion' => DB::raw('CURRENT_TIMESTAMP'),
             ]);
         });

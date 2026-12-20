@@ -43,7 +43,13 @@ Estudiante inexistente:
 {"title":"estudiante_inexistente","status":404,"detail":"Estudiante no encontrado."}
 ```
 
-Inscripción válida: `=> 201 {"message":"Inscripción registrada."}`
+Inscripción válida (buscando por cédula de identidad `1000001`):
+
+```text
+POST /api/inscripciones
+{ "curso_id": "...", "estudiante_cedula": "1000001" }
+=> 201 {"message":"Inscripción registrada."}
+```
 
 ## 4. H3 — Baja y baja duplicada
 

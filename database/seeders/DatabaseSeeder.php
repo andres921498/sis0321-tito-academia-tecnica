@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             $estudiantes[$i] = sprintf('11111111-1111-1111-1111-%012d', $i);
             DB::table('estudiante')->insert([
                 'id' => $estudiantes[$i],
+                'cedula' => sprintf('%07d', 1000000 + $i),
                 'nombre' => "Estudiante {$i}",
                 'email' => "est{$i}@academia.edu",
                 'created_at' => now(),

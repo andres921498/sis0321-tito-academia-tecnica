@@ -8,4 +8,7 @@
 - **20/12/2026** — Se implementan modelo de dominio, servicio SUA, controladores API/web, vistas Blade y dataset dorado.
   - Ajuste 4: `BusinessException` no puede redeclarar `$code` (conflicto con `Exception::$code`); se renombra a `$errorCode`.
   - Ajuste 5: `now()` de PHP within transaction podía superar el `now()` congelado de PostgreSQL; se usa `CURRENT_TIMESTAMP`.
+- **20/12/2026** — Se agregó `cedula VARCHAR(20) UNIQUE` a `estudiante` y el formulario busca por cédula (`1000001`…`1000010`).
+  - Ajuste 6: `timestamp(0)` redondeaba `CURRENT_TIMESTAMP` hacia arriba y violaba `fecha <= now()`; se migró a `timestamp(6)`.
+  - Ajuste 7: `db` publica `5432:5432` para conexión desde DBeaver.
 - **20/12/2026** — Verificación H1–H8 y restauración del dataset dorado. Evidencia en `docs/evidencias/avance2-h5-h8.md`.

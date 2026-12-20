@@ -15,6 +15,7 @@ class CursoController extends Controller
             'cursos' => $this->service->listarCursos(),
             'alertas' => $this->service->alertas(),
             'resumen' => $this->service->resumen(),
+            'estudiantes' => $this->service->listarEstudiantes(),
         ]);
     }
 }

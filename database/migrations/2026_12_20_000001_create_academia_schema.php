@@ -31,7 +31,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('curso_id');
             $table->uuid('estudiante_id');
-            $table->timestamp('fecha_inscripcion')->useCurrent();
+            $table->timestamp('fecha_inscripcion', 6)->useCurrent();
             $table->index('curso_id');
             $table->index('estudiante_id');
 
@@ -44,7 +44,7 @@ return new class extends Migration
         Schema::create('baja', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->uuid('inscripcion_id')->unique();
-            $table->timestamp('fecha_baja')->useCurrent();
+            $table->timestamp('fecha_baja', 6)->useCurrent();
             $table->string('motivo', 200);
             $table->index('inscripcion_id');
 
