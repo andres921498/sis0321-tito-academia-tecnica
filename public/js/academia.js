@@ -3,6 +3,7 @@ let toastTimer;
 const datos = { cursos: [], alertas: [], resumen: {}, estudiantes: [], inscripciones: [], bajas: [], mis: [] };
 const combos = {};
 const sortState = { cursos: null, estudiantes: null, inscripciones: null, bajas: null, mis: null };
+let seccionActiva = 'cursos';
 
 function notify(texto, exito = true) {
   if (!toast) return;
@@ -151,6 +152,15 @@ document.addEventListener('click', (e) => {
     }
   });
 });
+
+function mostrarSeccion(id) {
+  seccionActiva = id;
+  document.querySelectorAll('[data-seccion]').forEach(el => el.classList.remove('activa'));
+  document.querySelector(`[data-seccion="${id}"]`).classList.add('activa');
+  document.querySelectorAll('.tarjeta-seccion').forEach(t => t.classList.remove('activa'));
+  document.querySelector(`.tarjeta-seccion[data-seccion="${id}"]`)?.classList.add('activa');
+  renderTablas();
+}
 
 function renderKpis(cursos, resumen) {
   const capacidad = cursos.reduce((s, c) => s + Number(c.capacidad), 0);
@@ -379,11 +389,13 @@ function renderTablas() {
       filtrar(datos.cursos, textoFiltro('cursos'), ['nombre']));
     renderCursos(cursos);
     setText('conteo-cursos', `${cursos.length} de ${datos.cursos.length}`);
+    setText('cont-seccion-cursos', cursos.length);
 
     const estudiantes = aplicarOrdenamiento('estudiantes',
       filtrar(datos.estudiantes, textoFiltro('estudiantes'), ['cedula', 'nombre', 'email']));
     renderEstudiantes(estudiantes);
     setText('conteo-estudiantes', `${estudiantes.length} de ${datos.estudiantes.length}`);
+    setText('cont-seccion-estudiantes', estudiantes.length);
 
     const inscripciones = aplicarOrdenamiento('inscripciones',
       filtrar(datos.inscripciones.map((i) => ({
@@ -392,11 +404,13 @@ function renderTablas() {
       ['cedula', 'estudiante', 'curso', 'estado', 'motivo']));
     renderInscripciones(inscripciones);
     setText('conteo-inscripciones', `${inscripciones.length} de ${datos.inscripciones.length}`);
+    setText('cont-seccion-inscripciones', inscripciones.length);
 
     const bajas = aplicarOrdenamiento('bajas',
       filtrar(datos.bajas, textoFiltro('bajas'), ['cedula', 'estudiante', 'curso', 'motivo']));
     renderBajas(bajas);
     setText('conteo-bajas', `${bajas.length} de ${datos.bajas.length}`);
+    setText('cont-seccion-bajas', bajas.length);
   } else if (document.getElementById('mis-inscripciones-body')) {
     const mis = datos.mis.map((i) => ({
       ...i, estado: i.dada_de_baja ? 'de baja' : 'vigente',
