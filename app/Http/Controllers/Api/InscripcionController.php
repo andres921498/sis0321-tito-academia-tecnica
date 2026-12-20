@@ -11,6 +11,15 @@ class InscripcionController extends Controller
 {
     public function __construct(private readonly AcademiaService $service) {}
 
+    public function index(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'cedula' => ['sometimes', 'nullable', 'string', 'max:20'],
+        ]);
+
+        return response()->json($this->service->listarInscripciones($data['cedula'] ?? null));
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([

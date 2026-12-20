@@ -11,13 +11,19 @@ class BajaController extends Controller
 {
     public function __construct(private readonly AcademiaService $service) {}
 
+    public function index(): JsonResponse
+    {
+        return response()->json($this->service->listarBajas());
+    }
+
     public function store(Request $request, string $id): JsonResponse
     {
         $data = $request->validate([
             'motivo' => ['required', 'string', 'max:200'],
+            'cedula' => ['sometimes', 'nullable', 'string', 'max:20'],
         ]);
 
-        $this->service->darBaja($id, $data['motivo']);
+        $this->service->darBaja($id, $data['motivo'], $data['cedula'] ?? null);
 
         return response()->json(null, 204);
     }

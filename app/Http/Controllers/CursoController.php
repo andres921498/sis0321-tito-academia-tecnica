@@ -11,11 +11,13 @@ class CursoController extends Controller
 
     public function index(): View
     {
-        return view('cursos.index', [
+        return view('gestor.index', [
             'cursos' => $this->service->listarCursos(),
             'alertas' => $this->service->alertas(),
             'resumen' => $this->service->resumen(),
             'estudiantes' => $this->service->listarEstudiantes(),
+            'inscripciones' => $this->service->listarInscripciones(),
+            'bajas' => $this->service->listarBajas(),
         ]);
     }
 }

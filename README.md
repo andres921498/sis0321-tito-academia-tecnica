@@ -4,7 +4,7 @@ Sistema de información de apoyo a la decisión basado en el patrón **Saldo–U
 
 **Pregunta de negocio:** *¿Qué cursos necesitan difusión HOY para asegurar su apertura?*
 
-**Actores:** Coordinador Académico y Estudiante.
+**Actores:** Coordinador Académico (gestor) y Estudiante. No hay login completo: el cambio de actor es una simulación para demostración.
 
 ## Stack
 
@@ -39,7 +39,14 @@ curl http://127.0.0.1:8080/salud
 curl http://127.0.0.1:8080/api/resumen
 ```
 
-Panel web: <http://127.0.0.1:8080>
+## Vistas web (sin login)
+
+| Vista | URL | Qué permite |
+|---|---|---|
+| Gestor Académico | <http://127.0.0.1:8080/> o `/gestor` | Resumen H8, ocupación, alertas, CRUD de cursos, CRUD de estudiantes, inscripciones y bajas |
+| Estudiante | <http://127.0.0.1:8080/estudiante> | Elegir estudiante con “Actuar como”, ver sus inscripciones, inscribirse y darse de baja |
+
+El selector de estudiante guarda la cédula en sesión (`SESSION_DRIVER=file`); `/estudiante/salir` vuelve al gestor.
 
 ## Endpoints API
 
@@ -52,6 +59,14 @@ Panel web: <http://127.0.0.1:8080>
 | PATCH | `/api/cursos/{id}/minimo` | Configurar umbral de apertura (H5) |
 | GET | `/api/alertas` | Alertas con brecha; igualdad y NULL no alertan (H6) |
 | GET | `/` y `/api/resumen` | Panel y resumen ordenados por brecha (H7–H8) |
+| GET | `/api/estudiantes` | Listar estudiantes |
+| POST | `/api/estudiantes` | Crear estudiante (`cedula`, `nombre`, `email`) |
+| PATCH | `/api/estudiantes/{id}` | Editar estudiante |
+| DELETE | `/api/estudiantes/{id}` | Eliminar estudiante sin inscripciones |
+| PATCH | `/api/cursos/{id}` | Editar curso |
+| DELETE | `/api/cursos/{id}` | Eliminar curso sin inscripciones |
+| GET | `/api/inscripciones?cedula=…` | Listar inscripciones (filtrables por cédula) |
+| GET | `/api/bajas` | Historial de bajas |
 
 Los errores de negocio se devuelven como `application/problem+json` con `type`, `title`, `status` y `detail`.
 
@@ -86,8 +101,11 @@ app/
 database/
   migrations/              Esquema + vistas v_ocupacion, v_alertas, v_resumen
   seeders/DatabaseSeeder.php
-resources/views/           Panel Blade
-public/js/academia.js      Operaciones fetch
+resources/views/
+  gestor/index.blade.php   Panel del Coordinador Académico
+  estudiante/index.blade.php  Vista simulada del Estudiante
+  layouts/app.blade.php    Cabecera con selector de actor
+public/js/academia.js      Operaciones fetch de ambas vistas
 routes/                    web.php y api.php
 compose.yaml               app + db
 Dockerfile                 PHP 8.4 + extensiones PostgreSQL
@@ -101,6 +119,7 @@ docker/entrypoint.sh       Arranque y preparación
 - Backlog y Scrum: `docs/scrum/`
 - Evidencia Sprint 1: `docs/evidencias/avance1-h1-h4.md`
 - Evidencia Sprint 2: `docs/evidencias/avance2-h5-h8.md`
+- Evidencia Sprint 3: `docs/evidencias/avance3-vistas-crud.md`
 - SQL y ERD originales: `database/sql/`
 - Instrucciones del docente: `docs/instrucciones/`
 
@@ -129,6 +148,15 @@ POST /api/inscripciones
 ```
 
 Cédulas cargadas: `1000001` a `1000010`. En el panel hay un autocompletado con `1000001 — Estudiante 1`, etc.
+
+En la vista estudiante, la baja envía además `cedula` para que el servicio verifique que la inscripción pertenece a ese actor:
+
+```json
+POST /api/inscripciones/{id}/baja
+{ "motivo": "Baja solicitada por el estudiante", "cedula": "1000001" }
+```
+
+El gestor no envía `cedula` y puede dar de baja cualquier inscripción.
 
 ## Comandos útiles
 
