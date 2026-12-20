@@ -431,15 +431,22 @@ function llenarCombosGestor() {
   inicializarCombo('combo-estudiante-insc', estudiantes, estudiantes[0]?.valor ?? '', 'Seleccionar estudiante');
 }
 
+function cambiarEstudiante() {
+  const cedula = valorCombo('combo-actor');
+  if (!cedula) { notify('Selecciona un estudiante.', false); return; }
+  location.href = `/estudiante?cedula=${encodeURIComponent(cedula)}`;
+}
+
 function llenarCombosEstudiante(cedula) {
   const actores = datos.estudiantes.map((e) => ({
     valor: e.cedula, texto: `${e.cedula} — ${e.nombre}`,
   }));
   inicializarCombo('combo-actor', actores, cedula, 'Seleccionar estudiante', 'cedula');
-  const libres = datos.cursos.filter((c) => Number(c.cupos_disponibles) > 0);
-  inicializarCombo('combo-mi-curso', libres.map((c) => ({
-    valor: c.id, texto: `${c.nombre} · ${c.cupos_disponibles} cupos`,
-  })), libres[0]?.id ?? '', 'Seleccionar curso');
+  inicializarCombo('combo-mi-curso', datos.cursos.map((c) => ({
+    valor: c.id,
+    texto: `${c.nombre} · ${Number(c.cupos_disponibles) > 0 ? c.cupos_disponibles + ' cupos' : 'LLENO'}`,
+    lleno: Number(c.cupos_disponibles) === 0,
+  })), datos.cursos[0]?.id ?? '', 'Seleccionar curso');
 }
 
 async function cargarDatos() {

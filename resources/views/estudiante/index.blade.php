@@ -13,10 +13,10 @@
 
 <div class="card">
     <h2>Actuar como estudiante</h2>
-    <form method="GET" action="/estudiante" class="form-row">
+    <div class="form-row">
         <div class="combo" id="combo-actor" style="flex:1;min-width:280px"></div>
-        <button class="btn btn-primary">Actuar como</button>
-    </form>
+        <button class="btn btn-primary" onclick="cambiarEstudiante()">Actuar como</button>
+    </div>
 </div>
 
 @if ($estudiante)
