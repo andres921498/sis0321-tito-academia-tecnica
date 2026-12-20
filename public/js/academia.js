@@ -1,5 +1,7 @@
 const toast = document.getElementById('toast');
 let toastTimer;
+const datos = { cursos: [], alertas: [], resumen: {}, estudiantes: [], inscripciones: [], bajas: [], mis: [] };
+const combos = {};
 
 function notify(texto, exito = true) {
   if (!toast) return;
@@ -50,6 +52,105 @@ function estadoCurso(curso) {
     : badge('EN NIVEL', 'ok');
 }
 
+function filtrar(lista, texto, campos) {
+  if (!texto) return lista;
+  return lista.filter((item) => campos.some((campo) =>
+    String(item[campo] ?? '').toLowerCase().includes(texto)
+  ));
+}
+
+function textoFiltro(clave) {
+  const el = document.querySelector(`[data-filtro="${clave}"]`);
+  return el ? el.value.trim().toLowerCase() : '';
+}
+
+function valorCombo(id) {
+  return document.getElementById(id)?.querySelector('.combo-valor')?.value ?? '';
+}
+
+function textoOpcion(opciones, valor) {
+  return opciones.find((o) => String(o.valor) === String(valor))?.texto ?? '';
+}
+
+function inicializarCombo(id, opciones, valorInicial, placeholder, nombre) {
+  const root = document.getElementById(id);
+  if (!root) return;
+  const anterior = valorCombo(id);
+  const valor = anterior && opciones.some((o) => String(o.valor) === String(anterior))
+    ? anterior
+    : valorInicial;
+  combos[id] = { opciones, valor, placeholder };
+  root.innerHTML = `
+    <button type="button" class="combo-trigger" id="${id}-trigger">
+      <span class="combo-texto">${esc(textoOpcion(opciones, valor) || placeholder)}</span>
+      <span class="combo-icono">▾</span>
+    </button>
+    <div class="combo-panel oculto" id="${id}-panel">
+      <input class="combo-buscar" id="${id}-buscar" placeholder="Buscar…">
+      <div class="combo-lista" id="${id}-lista"></div>
+    </div>
+    <input type="hidden" class="combo-valor" ${nombre ? `name="${esc(nombre)}"` : ''} value="${esc(valor)}">
+  `;
+  document.getElementById(`${id}-trigger`).addEventListener('click', () => abrirCombo(id));
+  document.getElementById(`${id}-buscar`).addEventListener('input', () => renderOpcionesCombo(id));
+  document.getElementById(`${id}-lista`).addEventListener('click', (e) => {
+    const opcion = e.target.closest('.combo-opcion');
+    if (opcion) elegirCombo(id, opcion.dataset.valor);
+  });
+  renderOpcionesCombo(id);
+}
+
+function renderOpcionesCombo(id) {
+  const combo = combos[id];
+  if (!combo) return;
+  const lista = document.getElementById(`${id}-lista`);
+  if (!lista) return;
+  const busqueda = (document.getElementById(`${id}-buscar`)?.value ?? '').toLowerCase();
+  const visibles = combo.opciones.filter((o) => o.texto.toLowerCase().includes(busqueda));
+  lista.innerHTML = visibles.map((o) => `
+    <div class="combo-opcion ${String(o.valor) === String(combo.valor) ? 'seleccionada' : ''}"
+         data-valor="${esc(o.valor)}">${esc(o.texto)}</div>
+  `).join('') || '<div class="combo-vacio">Sin coincidencias</div>';
+}
+
+function abrirCombo(id) {
+  const panel = document.getElementById(`${id}-panel`);
+  if (!panel) return;
+  const abrir = panel.classList.contains('oculto');
+  document.querySelectorAll('.combo-panel').forEach((p) => p.classList.add('oculto'));
+  document.querySelectorAll('.combo-trigger').forEach((t) => t.classList.remove('activo'));
+  if (abrir) {
+    panel.classList.remove('oculto');
+    document.getElementById(`${id}-trigger`)?.classList.add('activo');
+    const buscador = document.getElementById(`${id}-buscar`);
+    if (buscador) { buscador.value = ''; buscador.focus(); }
+    renderOpcionesCombo(id);
+  }
+}
+
+function elegirCombo(id, valor) {
+  const combo = combos[id];
+  if (!combo) return;
+  combo.valor = valor;
+  const hidden = document.getElementById(id)?.querySelector('.combo-valor');
+  if (hidden) hidden.value = valor;
+  const texto = textoOpcion(combo.opciones, valor) || combo.placeholder;
+  const etiqueta = document.getElementById(id)?.querySelector('.combo-texto');
+  if (etiqueta) etiqueta.textContent = texto;
+  document.getElementById(`${id}-panel`)?.classList.add('oculto');
+  document.getElementById(`${id}-trigger`)?.classList.remove('activo');
+  renderOpcionesCombo(id);
+}
+
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('.combo-panel:not(.oculto)').forEach((panel) => {
+    if (!panel.parentElement.contains(e.target)) {
+      panel.classList.add('oculto');
+      panel.parentElement.querySelector('.combo-trigger')?.classList.remove('activo');
+    }
+  });
+});
+
 function renderKpis(cursos, resumen) {
   const capacidad = cursos.reduce((s, c) => s + Number(c.capacidad), 0);
   const cupos = cursos.reduce((s, c) => s + Number(c.cupos_disponibles), 0);
@@ -89,7 +190,7 @@ function renderCursos(cursos) {
         <button class="btn btn-sm btn-danger" onclick="eliminarCurso('${esc(c.id)}')">Eliminar</button>
       </td>
     </tr>
-  `).join('') || '<tr><td colspan="6" class="vacio">Sin cursos registrados.</td></tr>';
+  `).join('') || '<tr><td colspan="6" class="vacio">Sin coincidencias.</td></tr>';
 }
 
 function renderAlertas(alertas) {
@@ -122,7 +223,7 @@ function renderEstudiantes(estudiantes) {
         <button class="btn btn-sm btn-danger" onclick="eliminarEstudiante('${esc(e.id)}')">Eliminar</button>
       </td>
     </tr>
-  `).join('') || '<tr><td colspan="4" class="vacio">Sin estudiantes registrados.</td></tr>';
+  `).join('') || '<tr><td colspan="4" class="vacio">Sin coincidencias.</td></tr>';
 }
 
 function renderInscripciones(inscripciones) {
@@ -139,7 +240,7 @@ function renderInscripciones(inscripciones) {
       <td>${esc(i.curso)}</td><td>${esc(i.fecha_inscripcion)}</td>
       <td>${estado}</td><td>${accion}</td>
     </tr>`;
-  }).join('') || '<tr><td colspan="5" class="vacio">Sin inscripciones registradas.</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="vacio">Sin coincidencias.</td></tr>';
 }
 
 function renderBajas(bajas) {
@@ -148,20 +249,7 @@ function renderBajas(bajas) {
   body.innerHTML = bajas.map((b) => `
     <tr><td><strong>${esc(b.cedula)}</strong> · ${esc(b.estudiante)}</td>
         <td>${esc(b.curso)}</td><td>${esc(b.fecha_baja)}</td><td>${esc(b.motivo)}</td></tr>
-  `).join('') || '<tr><td colspan="4" class="vacio">Sin bajas registradas.</td></tr>';
-}
-
-function llenarSelects(cursos, estudiantes) {
-  const selectCursos = document.getElementById('curso-id');
-  if (selectCursos) {
-    const anterior = selectCursos.value;
-    selectCursos.innerHTML = cursos.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('');
-    if (anterior && cursos.some((c) => c.id === anterior)) selectCursos.value = anterior;
-  }
-  const datalist = document.getElementById('cedulas');
-  if (datalist) {
-    datalist.innerHTML = estudiantes.map((e) => `<option value="${esc(e.cedula)}">${esc(e.nombre)}</option>`).join('');
-  }
+  `).join('') || '<tr><td colspan="4" class="vacio">Sin coincidencias.</td></tr>';
 }
 
 function renderMisInscripciones(items) {
@@ -172,7 +260,7 @@ function renderMisInscripciones(items) {
       ? badge(`DE BAJA · ${i.motivo}`, 'alerta')
       : badge('VIGENTE', 'ok');
     return `<tr><td><strong>${esc(i.curso)}</strong></td><td>${esc(i.fecha_inscripcion)}</td><td>${estado}</td></tr>`;
-  }).join('') || '<tr><td colspan="3" class="vacio">Aún no tienes inscripciones.</td></tr>';
+  }).join('') || '<tr><td colspan="3" class="vacio">Sin coincidencias.</td></tr>';
 }
 
 function renderCursosDisponibles(cursos) {
@@ -191,13 +279,55 @@ function renderKpisEstudiante(mis, cursos, resumen) {
   setText('kpi-mis-alertas', resumen.cursos_en_alerta);
 }
 
-function llenarMiSelect(cursos) {
-  const select = document.getElementById('mi-curso-id');
-  if (!select) return;
-  const libres = cursos.filter((c) => Number(c.cupos_disponibles) > 0);
-  select.innerHTML = libres.map((c) =>
-    `<option value="${esc(c.id)}">${esc(c.nombre)} · ${esc(c.cupos_disponibles)} cupos</option>`
-  ).join('') || '<option value="">Sin cursos disponibles</option>';
+function renderTablas() {
+  if (document.getElementById('tabla-cursos-body')) {
+    const cursos = filtrar(datos.cursos, textoFiltro('cursos'), ['nombre']);
+    renderCursos(cursos);
+    setText('conteo-cursos', `${cursos.length} de ${datos.cursos.length}`);
+
+    const estudiantes = filtrar(datos.estudiantes, textoFiltro('estudiantes'), ['cedula', 'nombre', 'email']);
+    renderEstudiantes(estudiantes);
+    setText('conteo-estudiantes', `${estudiantes.length} de ${datos.estudiantes.length}`);
+
+    const inscripciones = datos.inscripciones.map((i) => ({
+      ...i, estado: i.dada_de_baja ? 'de baja' : 'vigente',
+    }));
+    const inscFiltradas = filtrar(inscripciones, textoFiltro('inscripciones'),
+      ['cedula', 'estudiante', 'curso', 'estado', 'motivo']);
+    renderInscripciones(inscFiltradas);
+    setText('conteo-inscripciones', `${inscFiltradas.length} de ${datos.inscripciones.length}`);
+
+    const bajas = filtrar(datos.bajas, textoFiltro('bajas'), ['cedula', 'estudiante', 'curso', 'motivo']);
+    renderBajas(bajas);
+    setText('conteo-bajas', `${bajas.length} de ${datos.bajas.length}`);
+  } else if (document.getElementById('mis-inscripciones-body')) {
+    const mis = datos.mis.map((i) => ({
+      ...i, estado: i.dada_de_baja ? 'de baja' : 'vigente',
+    }));
+    const filtradas = filtrar(mis, textoFiltro('mis'), ['curso', 'estado', 'fecha_inscripcion']);
+    renderMisInscripciones(filtradas);
+    setText('conteo-mis', `${filtradas.length} de ${datos.mis.length}`);
+  }
+}
+
+function llenarCombosGestor() {
+  const cursos = datos.cursos.map((c) => ({ valor: c.id, texto: c.nombre }));
+  const estudiantes = datos.estudiantes.map((e) => ({
+    valor: e.cedula, texto: `${e.cedula} — ${e.nombre}`,
+  }));
+  inicializarCombo('combo-curso', cursos, cursos[0]?.valor ?? '', 'Seleccionar curso');
+  inicializarCombo('combo-estudiante-insc', estudiantes, estudiantes[0]?.valor ?? '', 'Seleccionar estudiante');
+}
+
+function llenarCombosEstudiante(cedula) {
+  const actores = datos.estudiantes.map((e) => ({
+    valor: e.cedula, texto: `${e.cedula} — ${e.nombre}`,
+  }));
+  inicializarCombo('combo-actor', actores, cedula, 'Seleccionar estudiante', 'cedula');
+  const libres = datos.cursos.filter((c) => Number(c.cupos_disponibles) > 0);
+  inicializarCombo('combo-mi-curso', libres.map((c) => ({
+    valor: c.id, texto: `${c.nombre} · ${c.cupos_disponibles} cupos`,
+  })), libres[0]?.id ?? '', 'Seleccionar curso');
 }
 
 async function cargarDatos() {
@@ -207,25 +337,23 @@ async function cargarDatos() {
         api('/api/cursos'), api('/api/alertas'), api('/api/resumen'),
         api('/api/estudiantes'), api('/api/inscripciones'), api('/api/bajas'),
       ]);
+      Object.assign(datos, { cursos, alertas, resumen, estudiantes, inscripciones, bajas });
       renderKpis(cursos, resumen);
-      renderCursos(cursos);
       renderAlertas(alertas);
       renderEstados(cursos);
-      renderEstudiantes(estudiantes);
-      renderInscripciones(inscripciones);
-      renderBajas(bajas);
-      llenarSelects(cursos, estudiantes);
+      renderTablas();
+      llenarCombosGestor();
     } else if (document.getElementById('mis-inscripciones-body')) {
       const cedula = document.getElementById('cedula-activa')?.value ?? '';
-      const [mis, cursos, resumen] = await Promise.all([
+      const [mis, cursos, resumen, estudiantes] = await Promise.all([
         api(`/api/inscripciones?cedula=${encodeURIComponent(cedula)}`),
-        api('/api/cursos'),
-        api('/api/resumen'),
+        api('/api/cursos'), api('/api/resumen'), api('/api/estudiantes'),
       ]);
-      renderMisInscripciones(mis);
+      Object.assign(datos, { mis, cursos, resumen, estudiantes });
+      renderTablas();
       renderCursosDisponibles(cursos);
       renderKpisEstudiante(mis, cursos, resumen);
-      llenarMiSelect(cursos);
+      llenarCombosEstudiante(cedula);
     }
   } catch (e) { notify(e.message, false); }
 }
@@ -334,13 +462,13 @@ async function eliminarEstudiante(id) {
 }
 
 async function inscribir() {
+  const cursoId = valorCombo('combo-curso');
+  const cedula = valorCombo('combo-estudiante-insc');
+  if (!cursoId || !cedula) { notify('Selecciona un curso y un estudiante.', false); return; }
   try {
     const r = await api('/api/inscripciones', {
       method: 'POST',
-      body: JSON.stringify({
-        curso_id: document.getElementById('curso-id').value,
-        estudiante_cedula: document.getElementById('estudiante-cedula').value,
-      }),
+      body: JSON.stringify({ curso_id: cursoId, estudiante_cedula: cedula }),
     });
     notify(r.message, true);
     await cargarDatos();
@@ -360,11 +488,13 @@ async function darBaja(id) {
 }
 
 async function inscribirme() {
+  const cursoId = valorCombo('combo-mi-curso');
+  if (!cursoId) { notify('Selecciona un curso.', false); return; }
   try {
     const r = await api('/api/inscripciones', {
       method: 'POST',
       body: JSON.stringify({
-        curso_id: document.getElementById('mi-curso-id').value,
+        curso_id: cursoId,
         estudiante_cedula: document.getElementById('cedula-activa').value,
       }),
     });
@@ -372,5 +502,16 @@ async function inscribirme() {
     await cargarDatos();
   } catch (e) { notify(e.message, false); }
 }
+
+document.querySelectorAll('[data-filtro]').forEach((input) => {
+  input.addEventListener('input', renderTablas);
+});
+document.querySelectorAll('[data-limpiar]').forEach((boton) => {
+  boton.addEventListener('click', () => {
+    const input = document.querySelector(`[data-filtro="${boton.dataset.limpiar}"]`);
+    if (input) input.value = '';
+    renderTablas();
+  });
+});
 
 document.addEventListener('DOMContentLoaded', cargarDatos);

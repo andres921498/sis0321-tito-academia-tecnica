@@ -24,6 +24,11 @@
     <div class="grid">
         <div class="card">
             <h2>Ocupación por curso</h2>
+            <div class="filtro">
+                <input data-filtro="cursos" placeholder="Buscar curso por nombre…">
+                <button class="btn btn-sm" data-limpiar="cursos">Todos</button>
+                <span class="conteo" id="conteo-cursos"></span>
+            </div>
             <div class="tabla-wrap">
                 <table>
                     <thead><tr><th>Curso</th><th>Ocupadas</th><th>Capacidad</th><th>Nivel</th><th>Estado</th><th>Acciones</th></tr></thead>
@@ -46,6 +51,11 @@
 
         <div class="card">
             <h2>Estudiantes</h2>
+            <div class="filtro">
+                <input data-filtro="estudiantes" placeholder="Buscar por cédula, nombre o correo…">
+                <button class="btn btn-sm" data-limpiar="estudiantes">Todos</button>
+                <span class="conteo" id="conteo-estudiantes"></span>
+            </div>
             <input type="hidden" id="estudiante-edit-id">
             <div class="form-row">
                 <input id="estudiante-cedula-form" placeholder="Cédula" style="width:160px">
@@ -64,10 +74,14 @@
 
         <div class="card">
             <h2>Inscripciones</h2>
+            <div class="filtro">
+                <input data-filtro="inscripciones" placeholder="Buscar por cédula, estudiante o curso…">
+                <button class="btn btn-sm" data-limpiar="inscripciones">Todas</button>
+                <span class="conteo" id="conteo-inscripciones"></span>
+            </div>
             <div class="form-row">
-                <select id="curso-id"></select>
-                <input id="estudiante-cedula" list="cedulas" placeholder="Cédula del estudiante" style="width:180px">
-                <datalist id="cedulas"></datalist>
+                <div class="combo" id="combo-curso" style="min-width:230px"></div>
+                <div class="combo" id="combo-estudiante-insc" style="min-width:230px"></div>
                 <button class="btn btn-primary" onclick="inscribir()">Inscribir</button>
             </div>
             <div class="tabla-wrap" style="margin-top:.9rem">
@@ -80,6 +94,11 @@
 
         <div class="card">
             <h2>Historial de bajas</h2>
+            <div class="filtro">
+                <input data-filtro="bajas" placeholder="Buscar por cédula, curso o motivo…">
+                <button class="btn btn-sm" data-limpiar="bajas">Todas</button>
+                <span class="conteo" id="conteo-bajas"></span>
+            </div>
             <div class="tabla-wrap">
                 <table>
                     <thead><tr><th>Estudiante</th><th>Curso</th><th>Fecha baja</th><th>Motivo</th></tr></thead>

@@ -14,13 +14,7 @@
 <div class="card">
     <h2>Actuar como estudiante</h2>
     <form method="GET" action="/estudiante" class="form-row">
-        <select name="cedula" style="flex:1;min-width:260px">
-            @foreach ($estudiantes as $opcion)
-                <option value="{{ $opcion->cedula }}" {{ $opcion->cedula === $cedulaActiva ? 'selected' : '' }}>
-                    {{ $opcion->cedula }} — {{ $opcion->nombre }}
-                </option>
-            @endforeach
-        </select>
+        <div class="combo" id="combo-actor" style="flex:1;min-width:280px"></div>
         <button class="btn btn-primary">Actuar como</button>
     </form>
 </div>
@@ -39,6 +33,11 @@
     <div class="grid">
         <div class="card">
             <h2>Mis inscripciones</h2>
+            <div class="filtro">
+                <input data-filtro="mis" placeholder="Buscar por curso o estado…">
+                <button class="btn btn-sm" data-limpiar="mis">Todas</button>
+                <span class="conteo" id="conteo-mis"></span>
+            </div>
             <div class="tabla-wrap">
                 <table>
                     <thead><tr><th>Curso</th><th>Fecha inscripción</th><th>Estado</th></tr></thead>
@@ -50,7 +49,7 @@
         <div class="card">
             <h2>Inscribirme en un curso</h2>
             <div class="form-row">
-                <select id="mi-curso-id" style="flex:1;min-width:260px"></select>
+                <div class="combo" id="combo-mi-curso" style="flex:1;min-width:280px"></div>
                 <button class="btn btn-primary" onclick="inscribirme()">Inscribirme</button>
             </div>
         </div>
