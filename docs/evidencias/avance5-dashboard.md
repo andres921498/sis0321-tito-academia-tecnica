@@ -47,4 +47,4 @@ Textos "class=nota" / "SIS-0321"     => ausentes
 Tiempos: /gestor 0.11 s, /estudiante 0.08 s
 ```
 
-Nota: al hacer `docker compose up -d --build` se recrea el contenedor `app` y el entrypoint vuelve a cargar el dataset dorado. Para conservar datos de prueba, no reconstruir la imagen mientras se está probando; para volver al estado canónico: `docker compose exec -T app php artisan db:seed --force`.
+Nota corregida en el Sprint 6: antes el entrypoint volvía a sembrar en cada arranque y podía borrar datos de prueba. Ahora siembra solo si `estudiante` está vacía. Para volver al estado canónico de forma explícita: `docker compose exec -T app php artisan db:seed --force`.

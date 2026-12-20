@@ -28,7 +28,7 @@ El contenedor `app`:
 2. Genera `APP_KEY`.
 3. Espera a que PostgreSQL esté sano.
 4. Ejecuta `php artisan migrate --force`.
-5. Carga el dataset dorado con `php artisan db:seed --force`.
+5. Carga el dataset dorado con `php artisan db:seed --force` solo si no hay estudiantes; si ya hay datos, los conserva.
 6. Inicia Laravel en `http://127.0.0.1:8080`.
 
 Verificar:
@@ -39,7 +39,7 @@ curl http://127.0.0.1:8080/salud
 curl http://127.0.0.1:8080/api/resumen
 ```
 
-> **Rendimiento:** el código se copia dentro de la imagen (sin montar `.:/app`) para que `vendor/` no se lea desde el sistema de archivos de Windows, y `PHP_CLI_SERVER_WORKERS=4` permite varias peticiones simultáneas. Después de cambiar código, ejecuta `docker compose up -d --build`.
+> **Rendimiento:** el código se copia dentro de la imagen (sin montar `.:/app`) para que `vendor/` no se lea desde el sistema de archivos de Windows, y `PHP_CLI_SERVER_WORKERS=4` permite varias peticiones simultáneas. Después de cambiar código, ejecuta `docker compose up -d --build`; el entrypoint conserva los datos existentes y solo siembra cuando la base está vacía.
 
 ## Vistas web (sin login)
 
@@ -124,6 +124,7 @@ docker/entrypoint.sh       Arranque y preparación
 - Evidencia Sprint 3: `docs/evidencias/avance3-vistas-crud.md`
 - Evidencia Sprint 4: `docs/evidencias/avance4-ajustes-front.md`
 - Evidencia Sprint 5: `docs/evidencias/avance5-dashboard.md`
+- Evidencia Sprint 6: `docs/evidencias/avance6-ancho-y-seed.md`
 - SQL y ERD originales: `database/sql/`
 - Instrucciones del docente: `docs/instrucciones/`
 

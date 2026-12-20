@@ -73,13 +73,13 @@
             padding: .35rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 700;
             color: #a5f3fc; background: rgba(34, 211, 238, .1); border: 1px solid rgba(34, 211, 238, .25);
         }
-        main { position: relative; z-index: 1; max-width: 1280px; margin: 1.8rem auto; padding: 0 1.25rem 4rem; }
+        main { position: relative; z-index: 1; width: 100%; max-width: none; margin: 0; padding: 1.6rem 2rem 4rem; }
         .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.3rem; }
         .eyebrow { color: var(--cyan); font-size: .68rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
         .page-head h1 { margin: .3rem 0 0; font-size: 1.8rem; letter-spacing: -.03em; }
         .grid { display: grid; gap: 1rem; }
-        .kpis { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); }
-        .dashboard { grid-template-columns: minmax(0, 1.6fr) minmax(285px, .8fr); align-items: start; }
+        .kpis { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+        .dashboard { grid-template-columns: minmax(0, 2.2fr) minmax(320px, 1fr); align-items: start; }
         @media (max-width: 980px) { .dashboard { grid-template-columns: 1fr; } }
         .card {
             position: relative; overflow: hidden;

@@ -26,8 +26,21 @@ done
 echo "Aplicando migraciones..."
 php artisan migrate --force
 
-echo "Cargando dataset dorado..."
-php artisan db:seed --force
+ESTUDIANTES=$(php -r '
+  $host = getenv("DB_HOST") ?: "db";
+  $db   = getenv("DB_DATABASE") ?: "academia";
+  $user = getenv("DB_USERNAME") ?: "academia";
+  $pass = getenv("DB_PASSWORD") ?: "academia";
+  $pdo = new PDO("pgsql:host={$host};port=5432;dbname={$db}", $user, $pass);
+  echo $pdo->query("SELECT COUNT(*) FROM estudiante")->fetchColumn();
+')
+
+if [ "$ESTUDIANTES" = "0" ]; then
+  echo "Cargando dataset dorado..."
+  php artisan db:seed --force
+else
+  echo "Datos existentes conservados: $ESTUDIANTES estudiantes."
+fi
 
 echo "Iniciando Laravel en 0.0.0.0:8080..."
 exec php artisan serve --host=0.0.0.0 --port=8080
