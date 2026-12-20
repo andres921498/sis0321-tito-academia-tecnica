@@ -1,0 +1,38 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Curso {
+  id : UUID
+  nombre : String
+  capacidad : Integer
+  minimo_apertura : Integer [0..1]
+}
+class Estudiante {
+  id : UUID
+  nombre : String
+  email : String
+}
+class Inscripcion {
+  id : UUID
+  curso_id : UUID
+  estudiante_id : UUID
+  fecha : DateTime
+}
+class Baja {
+  id : UUID
+  inscripcion_id : UUID
+  fecha : DateTime
+  motivo : String
+}
+
+Curso "1" *-- "1..*" Inscripcion : registra >
+Estudiante "1" -- "0..*" Inscripcion : realiza >
+Inscripcion "1" -- "0..1" Baja : tiene >
+
+note bottom of Curso
+  La existencia (plazas ocupadas) NO es un atributo:
+  se deriva de los eventos (inscripciones - bajas).
+  Esto es RN-01 modelado.
+end note
+@enduml

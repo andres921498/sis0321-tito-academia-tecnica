@@ -1,0 +1,85 @@
+@startuml
+object "estudiante_1 : Estudiante" as e1 {
+  nombre = "Estudiante 1"
+  email = "e1@academia.edu"
+}
+object "estudiante_2 : Estudiante" as e2 {
+  nombre = "Estudiante 2"
+  email = "e2@academia.edu"
+}
+object "estudiante_3 : Estudiante" as e3 {
+  nombre = "Estudiante 3"
+  email = "e3@academia.edu"
+}
+
+object "curso_A : Curso" as cA {
+  nombre = "Curso A - Excel Avanzado"
+  capacidad = 20
+  minimo_apertura = 10
+}
+object "inscripcion_A1 : Inscripcion" as iA1
+object "inscripcion_A2 : Inscripcion" as iA2
+object "inscripcion_A3 : Inscripcion" as iA3
+object "inscripcion_A4 : Inscripcion" as iA4
+object "inscripcion_A5 : Inscripcion" as iA5
+object "inscripcion_A6 : Inscripcion" as iA6
+object "inscripcion_A7 : Inscripcion" as iA7
+
+object "curso_B : Curso" as cB {
+  nombre = "Curso B - Power BI"
+  capacidad = 10
+  minimo_apertura = 10
+}
+object "inscripcion_B1 : Inscripcion" as iB1
+object "inscripcion_B2 : Inscripcion" as iB2
+object "inscripcion_B3 : Inscripcion" as iB3
+object "inscripcion_B4 : Inscripcion" as iB4
+object "inscripcion_B5 : Inscripcion" as iB5
+object "inscripcion_B6 : Inscripcion" as iB6
+object "inscripcion_B7 : Inscripcion" as iB7
+object "inscripcion_B8 : Inscripcion" as iB8
+object "inscripcion_B9 : Inscripcion" as iB9
+object "inscripcion_B10 : Inscripcion" as iB10
+
+object "curso_C : Curso" as cC {
+  nombre = "Curso C - Python Básico"
+  capacidad = 15
+  minimo_apertura = null
+}
+object "inscripcion_C1 : Inscripcion" as iC1
+object "inscripcion_C2 : Inscripcion" as iC2
+object "inscripcion_C3 : Inscripcion" as iC3
+object "inscripcion_C4 : Inscripcion" as iC4
+
+cA -- iA1
+cA -- iA2
+cA -- iA3
+cA -- iA4
+cA -- iA5
+cA -- iA6
+cA -- iA7
+
+cB -- iB1
+cB -- iB2
+cB -- iB3
+cB -- iB4
+cB -- iB5
+cB -- iB6
+cB -- iB7
+cB -- iB8
+cB -- iB9
+cB -- iB10
+
+cC -- iC1
+cC -- iC2
+cC -- iC3
+cC -- iC4
+
+e1 -- iA1
+e2 -- iA2
+e3 -- iA3
+
+note bottom of cA : 7 ocupadas, min 10 -> ALERTA, brecha 3
+note bottom of cB : 10 ocupadas, min 10 -> sin alerta (igualdad)
+note bottom of cC : 4 ocupadas, min NULL -> sin alerta (sin umbral)
+@enduml

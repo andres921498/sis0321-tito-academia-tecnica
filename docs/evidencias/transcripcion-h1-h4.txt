@@ -1,0 +1,60 @@
+TRANSCRIPCIÓN DE PRUEBAS H1-H4 (plantilla)
+Proyecto: P-01 Academia técnica — cupos y apertura de cursos
+Estudiante: Cristhian Miguel Andres Tito Coapo
+Fecha: 14/12/2026
+
+=== PRECONDICIÓN ===
+[ ] docker compose down -v
+[ ] docker compose up -d --build
+[ ] db healthy / app running
+[ ] GET /salud -> postgres 18.x
+
+=== DATASET DORADO (v_ocupacion) ===
+Esperado:
+- Curso A: ocupadas=7, minimo=10, alerta=SI, brecha=3
+- Curso B: ocupadas=10, minimo=10, alerta=NO (igualdad)
+- Curso C: ocupadas=4, minimo=NULL, alerta=NO
+Resumen: 1 alerta, brecha total 3
+
+Observado:
+- (pegar salida aquí)
+
+=== H1: Alta de maestro y duplicado ===
+1) POST /api/cursos {nombre:"Curso D - Diseño Web", capacidad:3, minimo_apertura:2}
+   Esperado: 201 Created
+   Observado: 
+
+2) POST /api/cursos {nombre:"Curso D - Diseño Web", capacidad:3, minimo_apertura:2}
+   Esperado: 409 problem+json (nombre duplicado), sin duplicado en BD
+   Observado: 
+
+=== H2: Inscripción y cupo lleno ===
+3) POST /api/cursos/{idD}/inscripciones (x3)
+   Esperado: 201, 201, 201; ocupadas=3
+   Observado: 
+
+4) POST /api/cursos/{idD}/inscripciones (4ta)
+   Esperado: 409 problem+json "Cupo lleno", ocupadas sigue en 3
+   Observado: 
+
+=== H3: Baja y rechazo por baja duplicada ===
+5) DELETE/POST baja de una inscripción activa del Curso D
+   Esperado: 200/204; ocupadas baja a 2
+   Observado: 
+
+6) Repetir baja sobre la misma inscripción
+   Esperado: 409 problem+json "ya fue dada de baja", ocupadas sigue en 2
+   Observado: 
+
+=== H4: Saldo derivado y curso sin inscripciones ===
+7) Consultar v_ocupacion / GET /api/cursos
+   Esperado: ocupadas = inscripciones - bajas (derivado)
+   Observado: 
+
+8) Crear curso E sin inscripciones y consultar
+   Esperado: ocupadas = 0, sin error
+   Observado: 
+
+=== CIERRE ===
+Resultado general: PENDIENTE / CONFORME / NO CONFORME
+Notas:

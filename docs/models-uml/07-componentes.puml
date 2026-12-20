@@ -1,0 +1,16 @@
+@startuml
+component "Vista Blade" as UI
+component "API Laravel" as API {
+  component "Controladores" as Ctrl
+  component "AcademiaService" as Svc
+  component "Modelos Eloquent" as Models
+}
+database "PostgreSQL 18.7" as DB
+
+UI ..> API : fetch /api (JSON)
+API --> UI : problem+json / HTML
+Ctrl ..> Svc : llama casos de uso
+Svc ..> Models : consulta/escribe
+Svc --> DB : SQL (Query Builder, vistas)
+Models ..> DB : Eloquent / Query Builder
+@enduml

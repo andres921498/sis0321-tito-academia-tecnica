@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam defaultTextAlignment center
+
+node "PC del coordinador\n(navegador)" as PC {
+  artifact "Navegador web\nhttp://127.0.0.1:8080" as Browser
+}
+
+node "Host\nDocker Engine + compose" as HOST {
+  node "Contenedor «app»\nLaravel 13 + PHP 8.4\n:8080" as APP {
+    artifact "artisan serve\npublic/index.php" as Laravel
+    artifact "app/ (MVC)" as AppCode
+  }
+  node "Contenedor «db»\nPostgreSQL 18.7-trixie\n:5432 (red interna)" as DB {
+    artifact "PostgreSQL 18.7\nBD «academia»" as PG
+    database "pgdata (volumen)" as VOL
+    artifact "01_schema · 02_seed\n03_vistas (init)" as INIT
+  }
+}
+
+Browser --> Laravel : HTTP\n127.0.0.1:8080
+Laravel --> PG : Query Builder\ndb:5432 (red interna)
+PG --> VOL : persistencia
+INIT --> PG : solo 1.er arranque\n(volumen vacio)
+
+note right of APP
+  El puerto 5432 no se publica al host:
+  solo la API lo alcanza por la red interna.
+  Reinicio al dataset dorado:
+  docker compose down -v && docker compose up -d
+end note
+
+note bottom of HOST
+  Publicacion solo en loopback (127.0.0.1).
+  Arranque: docker compose up -d --build
+end note
+@enduml

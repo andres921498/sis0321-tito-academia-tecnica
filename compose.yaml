@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:18.7-trixie
+    container_name: academia_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: academia
+      POSTGRES_USER: academia
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-academia}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academia -d academia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - academia
+
+  app:
+    build: .
+    container_name: academia_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://127.0.0.1:8080
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: academia
+      DB_USERNAME: academia
+      DB_PASSWORD: ${DB_PASSWORD:-academia}
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - .:/app
+    networks:
+      - academia
+
+volumes:
+  pgdata:
+
+networks:
+  academia:
+    driver: bridge

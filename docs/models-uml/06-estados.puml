@@ -1,0 +1,15 @@
+@startuml
+[*] --> SinUmbral : crear curso (mnimo = null)
+state SinUmbral : minimo = null (RN-05)
+state EnNivel : ocupadas >= minimo
+state BajoMinimo : ocupadas < minimo (alerta)
+
+SinUmbral --> EnNivel : configurar_Minimo [ocupadas >= minimo]
+SinUmbral --> BajoMinimo : configurar_Minimo [ocupadas < minimo]
+EnNivel --> EnNivel : inscripcion registrada [ocupadas >= minimo]
+EnNivel --> BajoMinimo : inscripcion registrada [ocupadas < minimo]
+BajoMinimo --> EnNivel : inscripcion registrada [ocupadas >= minimo]
+BajoMinimo --> BajoMinimo : inscripcion registrada [ocupadas < minimo]
+BajoMinimo --> BajoMinimo : baja registrada [ocupadas < minimo]
+BajoMinimo --> EnNivel : baja registrada [ocupadas >= minimo]
+@enduml

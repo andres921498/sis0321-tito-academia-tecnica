@@ -1,0 +1,28 @@
+@startuml
+actor "Coordinador" as C
+participant "Vista (Blade)" as V
+participant "CursoController" as CC
+participant "AcademiaService" as S
+database "PostgreSQL" as DB
+
+C -> V : solicitar baja (inscripcion_id, motivo)
+V -> CC : DELETE /api/inscripciones/{id}
+CC -> S : darBaja(inscripcion_id, motivo)
+S -> DB : BEGIN TRANSACTION
+S -> DB : SELECT * FROM inscripcion WHERE id = ? FOR UPDATE
+alt inscripcion no existe
+  S --> CC : error inscripcion_inexistente
+  CC --> V : 404 problem+json
+  V --> C : mensaje "Inscripcion no encontrada"
+else inscripcion ya tiene baja
+  S --> CC : error baja_duplicada
+  CC --> V : 409 problem+json
+  V --> C : mensaje "La inscripcion ya fue dada de baja"
+else valida
+  S -> DB : INSERT INTO baja (inscripcion_id, motivo, fecha)
+  S -> DB : COMMIT
+  S --> CC : baja registrada
+  CC --> V : 204 No Content
+  V --> C : baja confirmada, saldo recalculado
+end
+@enduml

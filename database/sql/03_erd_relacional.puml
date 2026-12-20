@@ -1,0 +1,74 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam handwritten false
+skinparam defaultFontName "Segoe UI"
+
+title Diagrama Relacional (ERD) — Academia Técnica: cupos y apertura de cursos
+
+entity "curso" as C {
+  * id : UUID -- PK
+  --
+  nombre : VARCHAR(150) -- UNIQUE, NOT NULL
+  capacidad : INTEGER -- CHECK > 0
+  minimo_apertura : INTEGER -- NULL o 0..capacidad
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "estudiante" as Est {
+  * id : UUID -- PK
+  --
+  nombre : VARCHAR(150) -- NOT NULL
+  email : VARCHAR(150) -- UNIQUE, NOT NULL
+  created_at : TIMESTAMP
+}
+
+entity "inscripcion" as I {
+  * id : UUID -- PK
+  --
+  curso_id : UUID -- FK -> curso(id), NOT NULL
+  estudiante_id : UUID -- FK -> estudiante(id), NOT NULL
+  fecha_inscripcion : TIMESTAMP -- CHECK <= now()
+}
+
+entity "baja" as B {
+  * id : UUID -- PK
+  --
+  inscripcion_id : UUID -- FK -> inscripcion(id), UNIQUE, NOT NULL
+  fecha_baja : TIMESTAMP -- CHECK <= now()
+  motivo : VARCHAR(200) -- NOT NULL
+}
+
+C "1" -- "0..*" I : registra inscripciones >
+Est "1" -- "0..*" I : realiza inscripciones >
+I "1" -- "0..1" B : tiene baja (máx. una) >
+
+note right of C
+  Restricciones de curso:
+  - UNIQUE(nombre)
+  - CHECK(capacidad > 0)
+  - CHECK(minimo_apertura IS NULL OR (0 <= minimo_apertura <= capacidad))
+end note
+
+note right of I
+  Restricciones de inscripcion:
+  - FK(curso_id) REFERENCES curso(id) ON DELETE RESTRICT
+  - CHECK(fecha_inscripcion <= now())
+end note
+
+note right of B
+  Restricciones de baja:
+  - UNIQUE(inscripcion_id)  -> una inscripcion solo una baja
+  - FK(inscripcion_id) REFERENCES inscripcion(id) ON DELETE RESTRICT
+  - CHECK(fecha_baja <= now())
+end note
+
+note bottom of C
+  Vistas derivadas (no almacenan saldo):
+  - v_ocupacion(curso, inscripciones, bajas, ocupadas = inscripciones - bajas)
+  - v_alertas(ocupadas < minimo_apertura)
+  - v_resumen(cursos_en_alerta, brecha_total)
+end note
+
+@enduml

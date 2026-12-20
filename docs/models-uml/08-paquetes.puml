@@ -1,0 +1,62 @@
+@startuml
+allowmixing
+skinparam monochrome false
+skinparam shadowing false
+skinparam handwritten false
+skinparam defaultTextAlignment center
+skinparam packageStyle rectangle
+skinparam roundCorner 10
+
+title Arquitectura MVC — Academia Técnica: Cupos y Apertura de Cursos
+
+' Dirección clara de capas de arriba hacia abajo
+top to bottom direction
+
+package "Presentation\nCapa de presentación\n(Rutas, Controladores, Vistas Blade)" as Presentation #E8F5E9 {
+  class "web.php\nRutas web" as Web
+  class "api.php\nRutas API" as Api
+  class "CursoController\nSaludController\nApi/*" as Controladores
+  class "resources/views/\nVistas Blade" as Vistas
+}
+
+package "Application\nCapa de aplicación\n(Servicio de dominio)" as Application #FFF9C4 {
+  class "AcademiaService\nCasos de uso SUA" as Svc
+}
+
+package "Domain\nCapa de dominio\n(Modelos y reglas de negocio)" as Domain #E3F2FD {
+  class "Curso\nEntidad" as Curso
+  class "Inscripcion\nEntidad" as Inscripcion
+  class "Baja\nEntidad" as Baja
+}
+
+package "Infrastructure\nCapa de infraestructura\n(BD, migraciones, vistas SQL)" as Infrastructure #FCE4EC {
+  class "database/migrations/\nMigraciones" as Mig
+  class "database/seeders/\nSeeders" as Seed
+  class "v_ocupacion\nv_alertas\nv_resumen" as VistasSQL
+  database "PostgreSQL 18.7\nBD «academia»" as DB
+}
+
+' Flujo de dependencias claro: arriba hacia abajo
+Web ..> Svc : usa
+Api ..> Svc : usa
+Controladores ..> Svc : prepara datos
+Vistas ..> Svc : muestra datos
+
+Svc ..> Curso : consulta
+Svc ..> Inscripcion : consulta
+Svc ..> Baja : consulta
+
+Svc --> Mig : ejecuta
+Svc --> Seed : ejecuta
+Svc --> VistasSQL : consulta
+
+Mig --> DB : crea esquema
+Seed --> DB : carga datos
+VistasSQL --> DB : lee tablas
+
+note bottom of Domain
+  Flujo: HTTP -> Controlador -> Servicio -> Modelo -> BD
+  El Domain no depende de Presentation ni Infrastructure.
+end note
+
+@enduml

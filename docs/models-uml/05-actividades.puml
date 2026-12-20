@@ -1,0 +1,26 @@
+@startuml
+|Coordinador| start
+:Abre el panel de ocupación;
+|Sistema|
+:Calcula ocupadas = inscripciones - bajas (v_ocupacion);
+:Genera alertas y brechas (v_alertas);
+|Coordinador|
+if (¿Hay cursos en alerta?) then (sí)
+  :Decide qué curso difundir según brecha;
+  :Registra curso / da de baja;
+  else (no)
+  :Continúa la operación;
+endif
+|Estudiante|
+:Selecciona curso y se inscribe;
+|Sistema|
+:Valida cupo disponible (v_ocupacion);
+if (¿Cupo disponible?) then (sí)
+  :Registra inscripción;
+  else (no)
+  :Rechaza inscripción (cupo lleno);
+endif
+|Sistema|
+:Recalcula saldos y actualiza el panel;
+stop
+@enduml

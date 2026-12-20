@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\AcademiaService;
+use Illuminate\Contracts\View\View;
+
+class CursoController extends Controller
+{
+    public function __construct(private readonly AcademiaService $service) {}
+
+    public function index(): View
+    {
+        return view('cursos.index', [
+            'cursos' => $this->service->listarCursos(),
+            'alertas' => $this->service->alertas(),
+            'resumen' => $this->service->resumen(),
+        ]);
+    }
+}

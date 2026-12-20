@@ -1,0 +1,114 @@
+# SIS-0321 · Proyecto Individual — Academia Técnica
+
+Sistema de información de apoyo a la decisión basado en el patrón **Saldo–Umbral–Alerta (SUA)**.
+
+**Pregunta de negocio:** *¿Qué cursos necesitan difusión HOY para asegurar su apertura?*
+
+**Actores:** Coordinador Académico y Estudiante.
+
+## Stack
+
+- Laravel 13 (PHP 8.4 dentro del contenedor)
+- PostgreSQL 18.7
+- Docker Compose
+
+## Ejecución rápida
+
+No necesitas PHP, Composer ni PostgreSQL instalados en tu máquina; solo Docker con Compose.
+
+```bash
+git clone <URL_DE_TU_REPOSITORIO>.git
+cd sis0321-tito-academia-tecnica
+docker compose up -d --build
+```
+
+El contenedor `app`:
+
+1. Copia `.env.example` a `.env` si no existe.
+2. Genera `APP_KEY`.
+3. Espera a que PostgreSQL esté sano.
+4. Ejecuta `php artisan migrate --force`.
+5. Carga el dataset dorado con `php artisan db:seed --force`.
+6. Inicia Laravel en `http://127.0.0.1:8080`.
+
+Verificar:
+
+```bash
+docker compose ps
+curl http://127.0.0.1:8080/salud
+curl http://127.0.0.1:8080/api/resumen
+```
+
+Panel web: <http://127.0.0.1:8080>
+
+## Endpoints API
+
+| Método | Ruta | Propósito |
+|---|---|---|
+| POST | `/api/cursos` | Registrar curso (H1) |
+| POST | `/api/inscripciones` | Registrar inscripción (H2) |
+| POST | `/api/inscripciones/{id}/baja` | Registrar baja (H3) |
+| GET | `/api/cursos` | Ocupación derivada por curso (H4) |
+| PATCH | `/api/cursos/{id}/minimo` | Configurar umbral de apertura (H5) |
+| GET | `/api/alertas` | Alertas con brecha; igualdad y NULL no alertan (H6) |
+| GET | `/` y `/api/resumen` | Panel y resumen ordenados por brecha (H7–H8) |
+
+Los errores de negocio se devuelven como `application/problem+json` con `type`, `title`, `status` y `detail`.
+
+## Dataset dorado
+
+| Curso | Capacidad | Mínimo | Ocupadas | Estado | Brecha |
+|---|---:|---:|---:|---|---:|
+| Curso A - Excel Avanzado | 20 | 10 | 7 | ALERTA | 3 |
+| Curso B - Power BI | 10 | 10 | 10 | Sin alerta (igualdad) | 0 |
+| Curso C - Python Básico | 15 | — | 4 | Sin umbral | 0 |
+
+Resultado esperado en `/api/resumen`:
+
+```json
+{"cursos_en_alerta":1,"brecha_total_plazas":3,"total_cursos":3,"total_ocupadas":21}
+```
+
+Para restaurar el dataset tras una prueba:
+
+```bash
+docker compose exec app php artisan db:seed --force
+```
+
+## Estructura (MVC)
+
+```
+app/
+  Http/Controllers/        Controladores web y API
+  Models/                  Curso, Estudiante, Inscripcion, Baja
+  Services/AcademiaService.php   Reglas SUA y transacciones
+  Exceptions/BusinessException.php
+database/
+  migrations/              Esquema + vistas v_ocupacion, v_alertas, v_resumen
+  seeders/DatabaseSeeder.php
+resources/views/           Panel Blade
+public/js/academia.js      Operaciones fetch
+routes/                    web.php y api.php
+compose.yaml               app + db
+Dockerfile                 PHP 8.4 + extensiones PostgreSQL
+docker/entrypoint.sh       Arranque y preparación
+```
+
+## Documentación del proyecto
+
+- Informe UML: `docs/Informe-Modelado-UML-Academia-Tecnica.md`
+- Diagramas PlantUML: `docs/models-uml/`
+- Backlog y Scrum: `docs/scrum/`
+- Evidencia Sprint 1: `docs/evidencias/avance1-h1-h4.md`
+- Evidencia Sprint 2: `docs/evidencias/avance2-h5-h8.md`
+- SQL y ERD originales: `database/sql/`
+- Instrucciones del docente: `docs/instrucciones/`
+
+## Comandos útiles
+
+```bash
+docker compose logs -f app
+docker compose down          # conserva los datos
+docker compose down -v       # borra el volumen PostgreSQL
+docker compose exec db psql -U academia -d academia -c 'SELECT * FROM v_alertas;'
+```

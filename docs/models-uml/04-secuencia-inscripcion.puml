@@ -1,0 +1,25 @@
+@startuml
+actor "Estudiante" as E
+participant "Vista (Blade)" as V
+participant "Api\InscripcionController" as IC
+participant "AcademiaService" as S
+database "PostgreSQL" as DB
+
+E -> V : seleccionar curso y enviar inscripción
+V -> IC : POST /api/inscripciones (curso_id, estudiante_id)
+IC -> S : inscribir(estudiante_id, curso_id)
+S -> DB : BEGIN TRANSACTION
+S -> DB : SELECT * FROM curso WHERE id = ? FOR UPDATE
+S -> DB : SELECT COUNT(*) FROM inscripcion WHERE curso_id = ?
+alt cupo lleno (ocupadas >= capacidad)
+  S --> IC : error cupo_lleno
+  IC --> V : 409 problem+json
+  V --> E : mensaje "Cupo lleno"
+else valida
+  S -> DB : INSERT INTO inscripcion (curso_id, estudiante_id, fecha)
+  S -> DB : COMMIT
+  S --> IC : inscripcion registrada
+  IC --> V : 201 Created
+  V --> E : inscripcion confirmada, saldo actualizado
+end
+@enduml
