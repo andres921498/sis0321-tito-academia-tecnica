@@ -36,6 +36,25 @@
     .tarjeta-seccion h3 {
         margin: 0; font-size: 1.1rem; font-weight: 800; color: #fff;
     }
+    .tarjeta-seccion .icono {
+        display: flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px; border-radius: 12px;
+        background: rgba(148, 163, 184, .1);
+        border: 1px solid var(--line);
+        flex-shrink: 0;
+    }
+    .tarjeta-seccion .icono svg {
+        width: 24px; height: 24px;
+    }
+    .tarjeta-seccion .svg-cursos svg { color: var(--cyan); }
+    .tarjeta-seccion .svg-estudiantes svg { color: var(--violet); }
+    .tarjeta-seccion .svg-inscripciones svg { color: var(--green); }
+    .tarjeta-seccion .svg-bajas svg { color: var(--red); }
+    .tarjeta-seccion.activa .icono {
+        background: rgba(34, 211, 238, .15);
+        border-color: var(--cyan);
+    }
+    .tarjeta-seccion.activa .icono svg { color: var(--cyan); }
     .tarjeta-seccion .conteo {
         margin-top: auto;
         font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
@@ -75,23 +94,31 @@
 </div>
 
 <div class="tarjetas-seccion">
-    <div class="tarjeta-seccion activa" data-seccion="cursos" onclick="mostrarSeccion('cursos')">
-        <span class="icono">📚</span>
+    <div class="tarjeta-seccion activa" data-seccion="cursos">
+        <span class="icono svg-cursos">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h3z"></path></svg>
+        </span>
         <h3>Cursos</h3>
         <span class="conteo" id="cont-seccion-cursos">—</span>
     </div>
-    <div class="tarjeta-seccion" data-seccion="estudiantes" onclick="mostrarSeccion('estudiantes')">
-        <span class="icono">👨‍🎓</span>
+    <div class="tarjeta-seccion" data-seccion="estudiantes">
+        <span class="icono svg-estudiantes">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </span>
         <h3>Estudiantes</h3>
         <span class="conteo" id="cont-seccion-estudiantes">—</span>
     </div>
-    <div class="tarjeta-seccion" data-seccion="inscripciones" onclick="mostrarSeccion('inscripciones')">
-        <span class="icono">📝</span>
+    <div class="tarjeta-seccion" data-seccion="inscripciones">
+        <span class="icono svg-inscripciones">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        </span>
         <h3>Inscripciones</h3>
         <span class="conteo" id="cont-seccion-inscripciones">—</span>
     </div>
-    <div class="tarjeta-seccion" data-seccion="bajas" onclick="mostrarSeccion('bajas')">
-        <span class="icono">📉</span>
+    <div class="tarjeta-seccion" data-seccion="bajas">
+        <span class="icono svg-bajas">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 6 12 12 6 6"></polyline></svg>
+        </span>
         <h3>Bajas</h3>
         <span class="conteo" id="cont-seccion-bajas">—</span>
     </div>

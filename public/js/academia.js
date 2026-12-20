@@ -634,4 +634,11 @@ document.querySelectorAll('th[data-sort]').forEach((th) => {
   });
 });
 
+document.querySelectorAll('.tarjeta-seccion').forEach((tarjeta) => {
+  tarjeta.addEventListener('click', () => {
+    const id = tarjeta.dataset.seccion;
+    if (id) mostrarSeccion(id);
+  });
+});
+
 document.addEventListener('DOMContentLoaded', cargarDatos);
