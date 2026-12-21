@@ -88,6 +88,10 @@
             border: 1px solid var(--line);
             box-shadow: 0 18px 42px rgba(2, 6, 23, .38), inset 0 1px 0 rgba(255, 255, 255, .04);
         }
+        /* Permite que los desplegables salgan de la tarjeta y queden encima del contenido. */
+        .card.dropdown-card { overflow: visible; }
+        .card.dropdown-card:focus-within { z-index: 30; }
+        .card.dropdown-card .dropdown { z-index: 100; }
         .card::before {
             content: ""; position: absolute; top: 0; left: 1.3rem; right: 1.3rem; height: 1px;
             background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: .5;
@@ -179,7 +183,9 @@
             min-width: 100%;
         }
         .dd-panel.oculto { display: none; }
+        .dd-buscar { width: 100%; margin-bottom: .45rem; }
         .dd-lista { display: grid; gap: .2rem; max-height: 220px; overflow-y: auto; }
+        .dd-vacio { padding: .55rem; color: var(--muted); font-size: .8rem; }
         .dd-opcion {
             padding: .55rem .7rem; border-radius: 9px; cursor: pointer;
             font-size: .83rem; color: var(--muted); transition: .12s;

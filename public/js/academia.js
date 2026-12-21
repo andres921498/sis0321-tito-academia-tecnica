@@ -362,6 +362,7 @@ function crearDropdown(id, opciones, valorInicial, placeholder, nombre, lleno = 
       <span class="dd-icono">▾</span>
     </button>
     <div class="dd-panel oculto" id="${ddId(id)}-panel">
+      <input type="text" class="dd-buscar" id="${ddId(id)}-buscar" placeholder="Buscar..." autocomplete="off">
       <div class="dd-lista" id="${ddId(id)}-lista"></div>
     </div>
   `;
@@ -369,20 +370,52 @@ function crearDropdown(id, opciones, valorInicial, placeholder, nombre, lleno = 
   const trigger = document.getElementById(`${ddId(id)}-trigger`);
   const panel = document.getElementById(`${ddId(id)}-panel`);
   const lista = document.getElementById(`${ddId(id)}-lista`);
+  const buscar = document.getElementById(`${ddId(id)}-buscar`);
   const valorInput = root.querySelector('.dd-valor');
 
   let abierto = false;
 
+  // Sacar el panel del contenedor para evitar recortes y contextos de apilamiento.
+  if (panel) {
+    panel.dataset.triggerId = trigger.id;
+    document.body.appendChild(panel);
+  }
+
+  function posicionarPanel() {
+    if (!panel || panel.classList.contains('oculto')) return;
+
+    const rect = trigger.getBoundingClientRect();
+    const ancho = Math.max(rect.width, 190);
+    const alto = panel.offsetHeight;
+    const espacioAbajo = window.innerHeight - rect.bottom;
+    const top = espacioAbajo >= alto + 16
+      ? rect.bottom + 8
+      : Math.max(8, rect.top - alto - 8);
+    const maxLeft = Math.max(8, window.innerWidth - ancho - 8);
+
+    panel.style.position = 'fixed';
+    panel.style.zIndex = '99999';
+    panel.style.top = `${top}px`;
+    panel.style.left = `${Math.min(Math.max(8, rect.left), maxLeft)}px`;
+    panel.style.right = 'auto';
+    panel.style.width = `${ancho}px`;
+    panel.style.minWidth = '0';
+  }
+
   function renderLista() {
     if (!lista) return;
-    lista.innerHTML = opciones.map((o) => {
+    const textoBusqueda = buscar?.value.trim().toLowerCase() || '';
+    const opcionesFiltradas = opciones.filter((o) =>
+      String(o.texto).toLowerCase().includes(textoBusqueda));
+
+    lista.innerHTML = opcionesFiltradas.map((o) => {
       const seleccionado = String(o.valor) === String(valorActual);
       const deshabilitado = lleno && lleno(o.valor);
       return `
         <div class="dd-opcion ${seleccionado ? 'seleccionada' : ''} ${deshabilitado ? 'deshabilitado' : ''}"
              data-valor="${esc(o.valor)}">${esc(o.texto)}</div>
       `;
-    }).join('');
+    }).join('') || '<div class="dd-vacio">Sin resultados</div>';
 
     lista.querySelectorAll('.dd-opcion:not(.deshabilitado)').forEach((op) => {
       op.onclick = (e) => {
@@ -399,11 +432,20 @@ function crearDropdown(id, opciones, valorInicial, placeholder, nombre, lleno = 
 
   function abrir() {
     if (abierto) return;
-    document.querySelectorAll('.dd-panel:not(.oculto)').forEach((p) => p.classList.add('oculto'));
+    document.querySelectorAll('.dd-panel:not(.oculto)').forEach((p) => {
+      p.classList.add('oculto');
+      const otroTrigger = document.getElementById(p.dataset.triggerId);
+      if (otroTrigger) otroTrigger.classList.remove('abierto');
+    });
     panel.classList.remove('oculto');
     trigger.classList.add('abierto');
     abierto = true;
+    if (buscar) {
+      buscar.value = '';
+      buscar.focus();
+    }
     renderLista();
+    posicionarPanel();
   }
 
   function cerrar() {
@@ -419,6 +461,9 @@ function crearDropdown(id, opciones, valorInicial, placeholder, nombre, lleno = 
   };
 
   panel.onclick = (e) => e.stopPropagation();
+  if (buscar) buscar.addEventListener('input', renderLista);
+  window.addEventListener('resize', posicionarPanel);
+  window.addEventListener('scroll', posicionarPanel, true);
 
   renderLista();
 }
@@ -658,10 +703,8 @@ document.addEventListener('click', (e) => {
   document.querySelectorAll('.dd-panel:not(.oculto)').forEach((panel) => {
     if (!panel.contains(e.target)) {
       panel.classList.add('oculto');
-      const trigger = panel.previousElementSibling;
-      if (trigger && trigger.classList.contains('dd-trigger')) {
-        trigger.classList.remove('abierto');
-      }
+      const trigger = document.getElementById(panel.dataset.triggerId);
+      if (trigger) trigger.classList.remove('abierto');
     }
   });
 });

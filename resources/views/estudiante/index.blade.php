@@ -11,7 +11,7 @@
     @endif
 </div>
 
-<div class="card">
+<div class="card dropdown-card">
     <h2>Actuar como estudiante</h2>
     <div class="form-row">
         <div class="dropdown" id="dd-actor" style="flex:1;min-width:280px"></div>
@@ -46,7 +46,7 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card dropdown-card">
             <h2>Inscribirme en un curso</h2>
             <div class="form-row">
                 <div class="dropdown" id="dd-mi-curso" style="flex:1;min-width:280px"></div>
