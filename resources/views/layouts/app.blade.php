@@ -158,6 +158,22 @@
         input::placeholder { color: #61749a; }
         input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); }
         input.mini { width: 128px; padding: .4rem .55rem; font-size: .78rem; }
+        select {
+            width: 100%; padding: .55rem .7rem; border-radius: 10px; font: inherit; font-size: .84rem;
+            color: var(--text); background: rgba(8, 14, 28, .85); border: 1px solid var(--line);
+            cursor: pointer; appearance: none; -webkit-appearance: none; -moz-appearance: none;
+            background-image: linear-gradient(45deg, transparent 50%, rgba(34, 211, 238, .6) 50%),
+                              linear-gradient(135deg, rgba(34, 211, 238, .6) 50%, transparent 50%);
+            background-position: calc(100% - 12px) 14px, calc(100% - 8px) 14px;
+            background-size: 6px 6px, 6px 6px;
+            background-repeat: no-repeat;
+            padding-right: 28px;
+        }
+        select::-ms-expand { display: none; }
+        select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); }
+        select option { background: #0b1224; color: var(--text); padding: .5rem; }
+        select option:hover, select option:checked { background: rgba(34, 211, 238, .2); color: #fff; }
+        select option:disabled { color: #61749a; background: rgba(148, 163, 184, .08); }
         .filtro { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: .85rem; }
         .filtro input { flex: 1; min-width: 190px; }
         .conteo { color: var(--muted); font-size: .74rem; white-space: nowrap; }
