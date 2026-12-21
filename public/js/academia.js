@@ -352,6 +352,10 @@ function crearDropdown(id, opciones, valorInicial, placeholder, nombre, lleno = 
     return;
   }
 
+  // limpiar panel huérfano anterior (el panel se mueve a body)
+  const panelViejo = document.querySelector(`.dd-panel[data-root-id="${CSS.escape(id)}"]`);
+  if (panelViejo) panelViejo.remove();
+
   const valorActual = valorInicial || (opciones.length > 0 ? opciones[0].valor : '');
   const textoActual = opciones.find((o) => String(o.valor) === String(valorActual))?.texto || placeholder;
 
@@ -378,6 +382,7 @@ function crearDropdown(id, opciones, valorInicial, placeholder, nombre, lleno = 
   // Sacar el panel del contenedor para evitar recortes y contextos de apilamiento.
   if (panel) {
     panel.dataset.triggerId = trigger.id;
+    panel.dataset.rootId = id;
     document.body.appendChild(panel);
   }
 
@@ -430,15 +435,23 @@ function crearDropdown(id, opciones, valorInicial, placeholder, nombre, lleno = 
     });
   }
 
+  const onReposicionar = () => posicionarPanel();
+
   function abrir() {
     if (abierto) return;
     document.querySelectorAll('.dd-panel:not(.oculto)').forEach((p) => {
       p.classList.add('oculto');
       const otroTrigger = document.getElementById(p.dataset.triggerId);
       if (otroTrigger) otroTrigger.classList.remove('abierto');
+      const otroRoot = p.dataset.rootId ? document.getElementById(p.dataset.rootId) : p.closest('.dropdown');
+      if (otroRoot) otroRoot.classList.remove('dd-open');
+      const otraCard = otroRoot ? otroRoot.closest('.card.dropdown-card') : p.closest('.card.dropdown-card');
+      if (otraCard) otraCard.classList.remove('dd-abierto');
     });
     panel.classList.remove('oculto');
     trigger.classList.add('abierto');
+    root.classList.add('dd-open');
+    root.closest('.card.dropdown-card')?.classList.add('dd-abierto');
     abierto = true;
     if (buscar) {
       buscar.value = '';
@@ -446,13 +459,19 @@ function crearDropdown(id, opciones, valorInicial, placeholder, nombre, lleno = 
     }
     renderLista();
     posicionarPanel();
+    window.addEventListener('resize', onReposicionar);
+    window.addEventListener('scroll', onReposicionar, true);
   }
 
   function cerrar() {
     if (!abierto) return;
     panel.classList.add('oculto');
     trigger.classList.remove('abierto');
+    root.classList.remove('dd-open');
+    root.closest('.card.dropdown-card')?.classList.remove('dd-abierto');
     abierto = false;
+    window.removeEventListener('resize', onReposicionar);
+    window.removeEventListener('scroll', onReposicionar, true);
   }
 
   trigger.onclick = (e) => {
@@ -701,11 +720,14 @@ document.querySelectorAll('.tarjeta-seccion').forEach((tarjeta) => {
 
 document.addEventListener('click', (e) => {
   document.querySelectorAll('.dd-panel:not(.oculto)').forEach((panel) => {
-    if (!panel.contains(e.target)) {
-      panel.classList.add('oculto');
-      const trigger = document.getElementById(panel.dataset.triggerId);
-      if (trigger) trigger.classList.remove('abierto');
-    }
+    const root = panel.dataset.rootId ? document.getElementById(panel.dataset.rootId) : panel.closest('.dropdown');
+    if ((root && root.contains(e.target)) || panel.contains(e.target)) return;
+    panel.classList.add('oculto');
+    const trigger = document.getElementById(panel.dataset.triggerId);
+    if (trigger) trigger.classList.remove('abierto');
+    if (root) root.classList.remove('dd-open');
+    const card = root ? root.closest('.card.dropdown-card') : panel.closest('.card.dropdown-card');
+    if (card) card.classList.remove('dd-abierto');
   });
 });
 

@@ -82,16 +82,17 @@
         .dashboard { grid-template-columns: minmax(0, 2.2fr) minmax(320px, 1fr); align-items: start; }
         @media (max-width: 980px) { .dashboard { grid-template-columns: 1fr; } }
         .card {
-            position: relative; overflow: hidden;
+            position: relative; overflow: hidden; z-index: 0;
             padding: 1.2rem 1.3rem; border-radius: 18px;
             background: linear-gradient(160deg, rgba(19, 29, 54, .88), rgba(10, 16, 32, .9));
             border: 1px solid var(--line);
             box-shadow: 0 18px 42px rgba(2, 6, 23, .38), inset 0 1px 0 rgba(255, 255, 255, .04);
         }
         /* Permite que los desplegables salgan de la tarjeta y queden encima del contenido. */
-        .card.dropdown-card { overflow: visible; }
-        .card.dropdown-card:focus-within { z-index: 30; }
-        .card.dropdown-card .dropdown { z-index: 100; }
+        .card.dropdown-card { overflow: visible; z-index: 20; }
+        .card.dropdown-card:focus-within,
+        .card.dropdown-card.dd-abierto { z-index: 200; }
+        .card.dropdown-card .dropdown { z-index: 200; }
         .card::before {
             content: ""; position: absolute; top: 0; left: 1.3rem; right: 1.3rem; height: 1px;
             background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: .5;
@@ -163,23 +164,24 @@
         input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); }
         input.mini { width: 128px; padding: .4rem .55rem; font-size: .78rem; }
         /* Dropdown custom - estilo oscuro futurista de la página */
-        .dropdown { position: relative; min-width: 190px; display: inline-block; }
+        .dropdown { position: relative; min-width: 190px; display: inline-block; z-index: 50; }
+        .dropdown.dd-open { z-index: 500; }
         .dd-trigger {
             width: 100%; display: flex; justify-content: space-between; align-items: center; gap: .6rem;
             padding: .55rem .7rem; border-radius: 10px; cursor: pointer; text-align: left;
             font: inherit; font-size: .84rem; color: var(--text);
-            background: rgba(8, 14, 28, .85); border: 1px solid var(--line); transition: .18s;
+            background: rgba(8, 14, 28, .95); border: 1px solid var(--line); transition: .18s;
         }
         .dd-trigger:hover { border-color: rgba(34, 211, 238, .45); }
         .dd-trigger.abierto { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); border-radius: 10px 10px 0 0; }
         .dd-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .dd-icono { color: var(--cyan); font-size: 1rem; line-height: 1; }
+        .dd-icono { color: var(--cyan); font-size: 1rem; line-height: 1; transition: transform .15s; }
+        .dd-trigger.abierto .dd-icono { transform: rotate(180deg); }
         .dd-panel {
-            position: absolute; z-index: 50; top: calc(100% + 8px); left: 0; right: 0;
-            padding: .4rem; border-radius: 0 0 12px 12px; background: #0b1224;
+            position: absolute; z-index: 500; top: calc(100% + 6px); left: 0; right: 0;
+            padding: .35rem; border-radius: 0 0 12px 12px; background: #0b1224;
             border: 1px solid rgba(34, 211, 238, .35);
-            border-top: 1px solid rgba(34, 211, 238, .35);
-            box-shadow: 0 20px 45px rgba(2, 6, 23, .7);
+            box-shadow: 0 24px 50px rgba(2, 6, 23, .85), 0 0 0 1px rgba(34,211,238,.08);
             min-width: 100%;
         }
         .dd-panel.oculto { display: none; }

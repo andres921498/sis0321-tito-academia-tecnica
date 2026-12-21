@@ -198,7 +198,7 @@
 
         <!-- SECCIÓN INSCRIPCIONES -->
         <section data-seccion="inscripciones" class="seccion">
-            <div class="card">
+            <div class="card dropdown-card">
                 <h2>Inscripciones</h2>
                 <div class="filtro">
                     <input data-filtro="inscripciones" placeholder="Buscar por cédula, estudiante o curso…">
