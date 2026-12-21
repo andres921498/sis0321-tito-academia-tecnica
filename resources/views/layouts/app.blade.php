@@ -158,22 +158,37 @@
         input::placeholder { color: #61749a; }
         input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); }
         input.mini { width: 128px; padding: .4rem .55rem; font-size: .78rem; }
-        select {
-            width: 100%; padding: .55rem .7rem; border-radius: 10px; font: inherit; font-size: .84rem;
-            color: var(--text); background: rgba(8, 14, 28, .85); border: 1px solid var(--line);
-            cursor: pointer; appearance: none; -webkit-appearance: none; -moz-appearance: none;
-            background-image: linear-gradient(45deg, transparent 50%, rgba(34, 211, 238, .6) 50%),
-                              linear-gradient(135deg, rgba(34, 211, 238, .6) 50%, transparent 50%);
-            background-position: calc(100% - 12px) 14px, calc(100% - 8px) 14px;
-            background-size: 6px 6px, 6px 6px;
-            background-repeat: no-repeat;
-            padding-right: 28px;
+        /* Dropdown custom - estilo oscuro futurista de la página */
+        .dropdown { position: relative; min-width: 190px; display: inline-block; }
+        .dd-trigger {
+            width: 100%; display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+            padding: .55rem .7rem; border-radius: 10px; cursor: pointer; text-align: left;
+            font: inherit; font-size: .84rem; color: var(--text);
+            background: rgba(8, 14, 28, .85); border: 1px solid var(--line); transition: .18s;
         }
-        select::-ms-expand { display: none; }
-        select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); }
-        select option { background: #0b1224; color: var(--text); padding: .5rem; }
-        select option:hover, select option:checked { background: rgba(34, 211, 238, .2); color: #fff; }
-        select option:disabled { color: #61749a; background: rgba(148, 163, 184, .08); }
+        .dd-trigger:hover { border-color: rgba(34, 211, 238, .45); }
+        .dd-trigger.abierto { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); border-radius: 10px 10px 0 0; }
+        .dd-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dd-icono { color: var(--cyan); font-size: 1rem; line-height: 1; }
+        .dd-panel {
+            position: absolute; z-index: 50; top: calc(100% + 8px); left: 0; right: 0;
+            padding: .4rem; border-radius: 0 0 12px 12px; background: #0b1224;
+            border: 1px solid rgba(34, 211, 238, .35);
+            border-top: 1px solid rgba(34, 211, 238, .35);
+            box-shadow: 0 20px 45px rgba(2, 6, 23, .7);
+            min-width: 100%;
+        }
+        .dd-panel.oculto { display: none; }
+        .dd-lista { display: grid; gap: .2rem; max-height: 220px; overflow-y: auto; }
+        .dd-opcion {
+            padding: .55rem .7rem; border-radius: 9px; cursor: pointer;
+            font-size: .83rem; color: var(--muted); transition: .12s;
+        }
+        .dd-opcion:hover { color: #fff; background: rgba(34, 211, 238, .16); }
+        .dd-opcion.seleccionada { color: #fff; background: linear-gradient(90deg, rgba(34, 211, 238, .2), rgba(139, 92, 246, .12)); }
+        .dd-opcion.deshabilitado { color: #61749a; background: rgba(148, 163, 184, .08); cursor: not-allowed; }
+        .dd-lista::-webkit-scrollbar { width: 6px; }
+        .dd-lista::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, .3); border-radius: 6px; }
         .filtro { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: .85rem; }
         .filtro input { flex: 1; min-width: 190px; }
         .conteo { color: var(--muted); font-size: .74rem; white-space: nowrap; }

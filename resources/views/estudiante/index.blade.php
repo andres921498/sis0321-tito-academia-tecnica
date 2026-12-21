@@ -14,12 +14,7 @@
 <div class="card">
     <h2>Actuar como estudiante</h2>
     <div class="form-row">
-        <select id="select-actor" style="flex:1;min-width:280px">
-            <option value="">Seleccionar estudiante</option>
-            @foreach ($estudiantes as $opcion)
-                <option value="{{ $opcion->cedula }}">{{ $opcion->cedula }} — {{ $opcion->nombre }}</option>
-            @endforeach
-        </select>
+        <div class="dropdown" id="dd-actor" style="flex:1;min-width:280px"></div>
         <button class="btn btn-primary" onclick="cambiarEstudiante()">Actuar como</button>
     </div>
 </div>
@@ -54,7 +49,7 @@
         <div class="card">
             <h2>Inscribirme en un curso</h2>
             <div class="form-row">
-                <select id="select-mi-curso" style="flex:1;min-width:280px"></select>
+                <div class="dropdown" id="dd-mi-curso" style="flex:1;min-width:280px"></div>
                 <button class="btn btn-primary" onclick="inscribirme()">Inscribirme</button>
             </div>
         </div>
