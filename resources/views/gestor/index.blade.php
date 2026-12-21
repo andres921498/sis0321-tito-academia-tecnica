@@ -207,8 +207,8 @@
                     <span class="conteo" id="conteo-inscripciones"></span>
                 </div>
                 <div class="form-row">
-                    <div class="combo" id="combo-curso" style="min-width:230px"></div>
-                    <div class="combo" id="combo-estudiante-insc" style="min-width:230px"></div>
+                    <select id="select-curso" style="min-width:230px"></select>
+                    <select id="select-estudiante-insc" style="min-width:230px"></select>
                     <button class="btn btn-primary" onclick="inscribir()">Inscribir</button>
                 </div>
                 <div class="tabla-wrap" style="margin-top:.9rem">

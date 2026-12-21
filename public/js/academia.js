@@ -1,7 +1,6 @@
 const toast = document.getElementById('toast');
 let toastTimer;
 const datos = { cursos: [], alertas: [], resumen: {}, estudiantes: [], inscripciones: [], bajas: [], mis: [] };
-const combos = {};
 const sortState = { cursos: null, estudiantes: null, inscripciones: null, bajas: null, mis: null };
 let seccionActiva = 'cursos';
 
@@ -66,122 +65,9 @@ function textoFiltro(clave) {
   return el ? el.value.trim().toLowerCase() : '';
 }
 
-function valorCombo(id) {
-  return document.getElementById(id)?.querySelector('.combo-valor')?.value ?? '';
+function valorSelect(id) {
+  return document.getElementById(id)?.value ?? '';
 }
-
-function textoOpcion(opciones, valor) {
-  return opciones.find((o) => String(o.valor) === String(valor))?.texto ?? '';
-}
-
-function inicializarCombo(id, opciones, valorInicial, placeholder, nombre) {
-  const root = document.getElementById(id);
-  if (!root) {
-    console.warn('Combo no encontrado en el DOM:', id);
-    return;
-  }
-  const anterior = valorCombo(id);
-  const valor = anterior && opciones.some((o) => String(o.valor) === String(anterior))
-    ? anterior
-    : valorInicial;
-  combos[id] = { opciones, valor, placeholder };
-  root.innerHTML = `
-    <button type="button" class="combo-trigger" id="${id}-trigger">
-      <span class="combo-texto">${esc(textoOpcion(opciones, valor) || placeholder)}</span>
-      <span class="combo-icono">▾</span>
-    </button>
-    <div class="combo-panel oculto" id="${id}-panel">
-      <input class="combo-buscar" id="${id}-buscar" placeholder="Buscar…">
-      <div class="combo-lista" id="${id}-lista"></div>
-    </div>
-    <input type="hidden" class="combo-valor" ${nombre ? `name="${esc(nombre)}"` : ''} value="${esc(valor)}">
-  `;
-  const trigger = document.getElementById(`${id}-trigger`);
-  const panel = document.getElementById(`${id}-panel`);
-  const lista = document.getElementById(`${id}-lista`);
-  const buscar = document.getElementById(`${id}-buscar`);
-
-  if (trigger) {
-    trigger.onclick = (e) => {
-      e.stopPropagation();
-      abrirCombo(id);
-    };
-  }
-  if (buscar) {
-    buscar.oninput = (e) => {
-      e.stopPropagation();
-      renderOpcionesCombo(id);
-    };
-  }
-  if (lista) {
-    lista.onclick = (e) => {
-      e.stopPropagation();
-      const opcion = e.target.closest('.combo-opcion');
-      if (opcion) elegirCombo(id, opcion.dataset.valor);
-    };
-  }
-  if (panel) {
-    panel.onclick = (e) => e.stopPropagation();
-  }
-  renderOpcionesCombo(id);
-}
-
-function renderOpcionesCombo(id) {
-  const combo = combos[id];
-  if (!combo) return;
-  const lista = document.getElementById(`${id}-lista`);
-  if (!lista) return;
-  const busqueda = (document.getElementById(`${id}-buscar`)?.value ?? '').toLowerCase();
-  const visibles = combo.opciones.filter((o) => o.texto.toLowerCase().includes(busqueda));
-  lista.innerHTML = visibles.map((o) => `
-    <div class="combo-opcion ${String(o.valor) === String(combo.valor) ? 'seleccionada' : ''}"
-         data-valor="${esc(o.valor)}">${esc(o.texto)}</div>
-  `).join('') || '<div class="combo-vacio">Sin coincidencias</div>';
-}
-
-function abrirCombo(id) {
-  const panel = document.getElementById(`${id}-panel`);
-  const trigger = document.getElementById(`${id}-trigger`);
-  if (!panel || !trigger) return;
-  const estaAbierto = !panel.classList.contains('oculto');
-  document.querySelectorAll('.combo-panel').forEach((p) => p.classList.add('oculto'));
-  document.querySelectorAll('.combo-trigger').forEach((t) => t.classList.remove('activo'));
-  if (!estaAbierto) {
-    panel.classList.remove('oculto');
-    trigger.classList.add('activo');
-    const buscador = document.getElementById(`${id}-buscar`);
-    if (buscador) { buscador.value = ''; buscador.focus(); }
-    renderOpcionesCombo(id);
-  }
-}
-
-function elegirCombo(id, valor) {
-  const combo = combos[id];
-  if (!combo) return;
-  combo.valor = valor;
-  const hidden = document.getElementById(id)?.querySelector('.combo-valor');
-  if (hidden) hidden.value = valor;
-  const texto = textoOpcion(combo.opciones, valor) || combo.placeholder;
-  const etiqueta = document.getElementById(id)?.querySelector('.combo-texto');
-  if (etiqueta) etiqueta.textContent = texto;
-  const panel = document.getElementById(`${id}-panel`);
-  const trigger = document.getElementById(`${id}-trigger`);
-  if (panel) panel.classList.add('oculto');
-  if (trigger) trigger.classList.remove('activo');
-  renderOpcionesCombo(id);
-}
-
-document.addEventListener('click', (e) => {
-  document.querySelectorAll('.combo-panel:not(.oculto)').forEach((panel) => {
-    if (!panel.contains(e.target)) {
-      panel.classList.add('oculto');
-      const trigger = panel.previousElementSibling;
-      if (trigger && trigger.classList.contains('combo-trigger')) {
-        trigger.classList.remove('activo');
-      }
-    }
-  });
-});
 
 function mostrarSeccion(id) {
   seccionActiva = id;
@@ -453,30 +339,42 @@ function renderTablas() {
 }
 
 function llenarCombosGestor() {
-  const cursos = datos.cursos.map((c) => ({ valor: c.id, texto: c.nombre }));
-  const estudiantes = datos.estudiantes.map((e) => ({
-    valor: e.cedula, texto: `${e.cedula} — ${e.nombre}`,
-  }));
-  inicializarCombo('combo-curso', cursos, cursos[0]?.valor ?? '', 'Seleccionar curso');
-  inicializarCombo('combo-estudiante-insc', estudiantes, estudiantes[0]?.valor ?? '', 'Seleccionar estudiante');
+  const selectCurso = document.getElementById('select-curso');
+  const selectEstudiante = document.getElementById('select-estudiante-insc');
+
+  if (selectCurso) {
+    selectCurso.innerHTML = '<option value="">Seleccionar curso</option>' +
+      datos.cursos.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('');
+  }
+  if (selectEstudiante) {
+    selectEstudiante.innerHTML = '<option value="">Seleccionar estudiante</option>' +
+      datos.estudiantes.map((e) => `<option value="${esc(e.cedula)}">${esc(e.cedula)} — ${esc(e.nombre)}</option>`).join('');
+  }
 }
 
 function cambiarEstudiante() {
-  const cedula = valorCombo('combo-actor');
+  const cedula = valorSelect('select-actor');
   if (!cedula) { notify('Selecciona un estudiante.', false); return; }
   location.href = `/estudiante?cedula=${encodeURIComponent(cedula)}`;
 }
 
 function llenarCombosEstudiante(cedula) {
-  const actores = datos.estudiantes.map((e) => ({
-    valor: e.cedula, texto: `${e.cedula} — ${e.nombre}`,
-  }));
-  inicializarCombo('combo-actor', actores, cedula, 'Seleccionar estudiante', 'cedula');
-  inicializarCombo('combo-mi-curso', datos.cursos.map((c) => ({
-    valor: c.id,
-    texto: `${c.nombre} · ${Number(c.cupos_disponibles) > 0 ? c.cupos_disponibles + ' cupos' : 'LLENO'}`,
-    lleno: Number(c.cupos_disponibles) === 0,
-  })), datos.cursos[0]?.id ?? '', 'Seleccionar curso');
+  const selectActor = document.getElementById('select-actor');
+  const selectCurso = document.getElementById('select-mi-curso');
+
+  if (selectActor) {
+    selectActor.innerHTML = '<option value="">Seleccionar estudiante</option>' +
+      datos.estudiantes.map((e) => `<option value="${esc(e.cedula)}"${e.cedula === cedula ? ' selected' : ''}>${esc(e.cedula)} — ${esc(e.nombre)}</option>`).join('');
+  }
+
+  if (selectCurso) {
+    selectCurso.innerHTML = '<option value="">Seleccionar curso</option>' +
+      datos.cursos.map((c) => {
+        const libres = Number(c.cupos_disponibles) > 0;
+        const texto = `${esc(c.nombre)} · ${libres ? c.cupos_disponibles + ' cupos' : 'LLENO'}`;
+        return `<option value="${esc(c.id)}"${!libres ? ' disabled' : ''}>${texto}</option>`;
+      }).join('');
+  }
 }
 
 async function cargarDatos() {
@@ -503,11 +401,9 @@ async function cargarDatos() {
       renderCursosDisponibles(cursos);
       renderKpisEstudiante(mis, cursos, resumen);
       llenarCombosEstudiante(cedula);
-    } else if (document.getElementById('combo-actor')) {
+    } else if (document.getElementById('select-actor')) {
       // Vista estudiante sin estudiante activo: llenar combo de actores para elegir
-      const [estudiantes] = await Promise.all([
-        api('/api/estudiantes'),
-      ]);
+      const [estudiantes] = await Promise.all([api('/api/estudiantes')]);
       Object.assign(datos, { estudiantes });
       llenarCombosEstudiante('');
     }
@@ -618,8 +514,8 @@ async function eliminarEstudiante(id) {
 }
 
 async function inscribir() {
-  const cursoId = valorCombo('combo-curso');
-  const cedula = valorCombo('combo-estudiante-insc');
+  const cursoId = valorSelect('select-curso');
+  const cedula = valorSelect('select-estudiante-insc');
   if (!cursoId || !cedula) { notify('Selecciona un curso y un estudiante.', false); return; }
   try {
     const r = await api('/api/inscripciones', {
@@ -644,7 +540,7 @@ async function darBaja(id) {
 }
 
 async function inscribirme() {
-  const cursoId = valorCombo('combo-mi-curso');
+  const cursoId = valorSelect('select-mi-curso');
   if (!cursoId) { notify('Selecciona un curso.', false); return; }
   try {
     const r = await api('/api/inscripciones', {
