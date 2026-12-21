@@ -76,7 +76,10 @@ function textoOpcion(opciones, valor) {
 
 function inicializarCombo(id, opciones, valorInicial, placeholder, nombre) {
   const root = document.getElementById(id);
-  if (!root) return;
+  if (!root) {
+    console.warn('Combo no encontrado en el DOM:', id);
+    return;
+  }
   const anterior = valorCombo(id);
   const valor = anterior && opciones.some((o) => String(o.valor) === String(anterior))
     ? anterior
@@ -93,22 +96,33 @@ function inicializarCombo(id, opciones, valorInicial, placeholder, nombre) {
     </div>
     <input type="hidden" class="combo-valor" ${nombre ? `name="${esc(nombre)}"` : ''} value="${esc(valor)}">
   `;
-  document.getElementById(`${id}-trigger`).addEventListener('click', (e) => {
-    e.stopPropagation();
-    abrirCombo(id);
-});
-  document.getElementById(`${id}-buscar`).addEventListener('input', (e) => {
-    e.stopPropagation();
-    renderOpcionesCombo(id);
-    document.getElementById(`${id}-panel`).addEventListener('click', (e) => {
+  const trigger = document.getElementById(`${id}-trigger`);
+  const panel = document.getElementById(`${id}-panel`);
+  const lista = document.getElementById(`${id}-lista`);
+  const buscar = document.getElementById(`${id}-buscar`);
+
+  if (trigger) {
+    trigger.onclick = (e) => {
       e.stopPropagation();
-    });
-  });
-  document.getElementById(`${id}-lista`).addEventListener('click', (e) => {
-    e.stopPropagation();
-    const opcion = e.target.closest('.combo-opcion');
-    if (opcion) elegirCombo(id, opcion.dataset.valor);
-  });
+      abrirCombo(id);
+    };
+  }
+  if (buscar) {
+    buscar.oninput = (e) => {
+      e.stopPropagation();
+      renderOpcionesCombo(id);
+    };
+  }
+  if (lista) {
+    lista.onclick = (e) => {
+      e.stopPropagation();
+      const opcion = e.target.closest('.combo-opcion');
+      if (opcion) elegirCombo(id, opcion.dataset.valor);
+    };
+  }
+  if (panel) {
+    panel.onclick = (e) => e.stopPropagation();
+  }
   renderOpcionesCombo(id);
 }
 
@@ -127,19 +141,17 @@ function renderOpcionesCombo(id) {
 
 function abrirCombo(id) {
   const panel = document.getElementById(`${id}-panel`);
-  if (!panel) return;
-  const abrir = panel.classList.contains('oculto');
+  const trigger = document.getElementById(`${id}-trigger`);
+  if (!panel || !trigger) return;
+  const estaAbierto = !panel.classList.contains('oculto');
   document.querySelectorAll('.combo-panel').forEach((p) => p.classList.add('oculto'));
   document.querySelectorAll('.combo-trigger').forEach((t) => t.classList.remove('activo'));
-  if (abrir) {
+  if (!estaAbierto) {
     panel.classList.remove('oculto');
-    document.getElementById(`${id}-trigger`)?.classList.add('activo');
+    trigger.classList.add('activo');
     const buscador = document.getElementById(`${id}-buscar`);
     if (buscador) { buscador.value = ''; buscador.focus(); }
     renderOpcionesCombo(id);
-    document.getElementById(`${id}-panel`).addEventListener('click', (e) => {
-      e.stopPropagation();
-    });
   }
 }
 
@@ -152,16 +164,21 @@ function elegirCombo(id, valor) {
   const texto = textoOpcion(combo.opciones, valor) || combo.placeholder;
   const etiqueta = document.getElementById(id)?.querySelector('.combo-texto');
   if (etiqueta) etiqueta.textContent = texto;
-  document.getElementById(`${id}-panel`)?.classList.add('oculto');
-  document.getElementById(`${id}-trigger`)?.classList.remove('activo');
+  const panel = document.getElementById(`${id}-panel`);
+  const trigger = document.getElementById(`${id}-trigger`);
+  if (panel) panel.classList.add('oculto');
+  if (trigger) trigger.classList.remove('activo');
   renderOpcionesCombo(id);
 }
 
 document.addEventListener('click', (e) => {
   document.querySelectorAll('.combo-panel:not(.oculto)').forEach((panel) => {
-    if (!panel.parentElement.contains(e.target)) {
+    if (!panel.contains(e.target)) {
       panel.classList.add('oculto');
-      panel.parentElement.querySelector('.combo-trigger')?.classList.remove('activo');
+      const trigger = panel.previousElementSibling;
+      if (trigger && trigger.classList.contains('combo-trigger')) {
+        trigger.classList.remove('activo');
+      }
     }
   });
 });
@@ -486,6 +503,13 @@ async function cargarDatos() {
       renderCursosDisponibles(cursos);
       renderKpisEstudiante(mis, cursos, resumen);
       llenarCombosEstudiante(cedula);
+    } else if (document.getElementById('combo-actor')) {
+      // Vista estudiante sin estudiante activo: llenar combo de actores para elegir
+      const [estudiantes] = await Promise.all([
+        api('/api/estudiantes'),
+      ]);
+      Object.assign(datos, { estudiantes });
+      llenarCombosEstudiante('');
     }
   } catch (e) { notify(e.message, false); }
 }
@@ -627,7 +651,7 @@ async function inscribirme() {
       method: 'POST',
       body: JSON.stringify({
         curso_id: cursoId,
-        estudiante_cedula: document.getElementById('cedula-activa').value,
+        estudiante_cedula: document.getElementById('cedula-activa')?.value ?? '',
       }),
     });
     notify(r.message, true);

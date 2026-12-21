@@ -167,7 +167,7 @@
             padding: .55rem .7rem; border-radius: 10px; cursor: pointer; text-align: left;
             font: inherit; font-size: .84rem; color: var(--text);
             background: rgba(8, 14, 28, .85); border: 1px solid var(--line); transition: .18s;
-            position: relative; z-index: 2;
+            position: relative;
         }
         .combo-trigger:hover { border-color: rgba(34, 211, 238, .45); }
         .combo-trigger.activo { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, .12); border-radius: 10px 10px 0 0; }
@@ -178,7 +178,7 @@
             padding: .4rem; border-radius: 0 0 12px 12px; background: #0b1224;
             border: 1px solid rgba(34, 211, 238, .35);
             border-top: 1px solid rgba(34, 211, 238, .35);
-            box-shadow: 0 20px 45px rgba(2, 6, 23, .7); backdrop-filter: blur(12px);
+            box-shadow: 0 20px 45px rgba(2, 6, 23, .7);
             min-width: 100%;
         }
         .combo-buscar { width: 100%; margin-bottom: .45rem; }
