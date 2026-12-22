@@ -255,7 +255,7 @@ docker compose exec db psql -U academia -d academia -c 'SELECT * FROM v_alertas;
 
 | Elemento | Enlace |
 | --- | --- |
-| **Video de sustentación (YouTube)** | https://youtube.com/ |
-| **Tablero Trello** | https://trello.com/ |
+| **Video de sustentación (YouTube)** | https://youtu.be/KAdvWUkmsok |
+| **Tablero Trello** | https://trello.com/invite/b/6b20897ac16ffe991e090c18/ATTI251fa63e831cc4d0439048219beb11537AABF21A/p-01-academia-tecnica-cupos-y-apertura-de-cursos |
 | **Repositorio GitHub** | https://github.com/andres921498/sis0321-tito-academia-tecnica |
 
