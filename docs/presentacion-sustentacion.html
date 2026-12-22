@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustentación - Academia Técnica: Cupos y Apertura de Cursos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0f1a;
+            --card: #131d33;
+            --surface: rgba(20, 31, 58, 0.9);
+            --cyan: #22d3ee;
+            --violet: #8b5cf6;
+            --green: #34d399;
+            --red: #f472b6;
+            --text: #ffffff;
+            --muted: #94a3b8;
+            --line: rgba(148, 163, 184, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Presentación */
+        #slides {
+            flex: 1;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 2.5rem 4rem;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            background: var(--bg);
+            border-left: 1px solid var(--line);
+            transition: opacity 0.3s ease;
+        }
+
+        .slide.active { display: flex; }
+
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide-number {
+            font-size: 0.75rem;
+            color: var(--muted);
+            background: var(--surface);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+        }
+
+        .slide-kicker {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--cyan);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        h1, h2, h3 { color: var(--text); }
+        h1 { font-size: 2.2rem; line-height: 1.1; margin-bottom: 0.5rem; }
+        h2 { font-size: 1.6rem; margin-bottom: 0.75rem; }
+        h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--cyan); }
+
+        p { color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
+
+        /* Portada */
+        .portada {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0a0f1a 0%, #131d33 100%);
+        }
+
+        .portada-badge {
+            display: inline-block;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            color: var(--cyan);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+        }
+
+        .portada h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .portada-sub { font-size: 1.3rem; color: var(--muted); margin-bottom: 2rem; }
+
+        .portada-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            text-align: left;
+            margin-top: 2rem;
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+        }
+
+        .portada-info div { font-size: 0.9rem; }
+        .portada-info strong { color: var(--cyan); display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+        /* Tarjetas */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 1.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+        }
+
+        .card h4 { font-size: 0.9rem; color: var(--cyan); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.08em; }
+        .card p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+        .card-stat { font-size: 2rem; font-weight: 800; color: var(--text); margin: 0.5rem 0; }
+
+        /* Tablas */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            background: var(--surface);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+        }
+
+        th {
+            background: rgba(34, 211, 238, 0.08);
+            color: var(--cyan);
+            padding: 0.75rem;
+            text-align: left;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-bottom: 1px solid var(--line);
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--line);
+            color: var(--muted);
+        }
+
+        tr:hover td { background: rgba(34, 211, 238, 0.04); color: var(--text); }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-alta { background: rgba(52, 211, 153, 0.15); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.3); }
+        .badge-media { background: rgba(244, 114, 182, 0.15); color: var(--red); border: 1px solid rgba(244, 114, 182, 0.3); }
+        .badge-gris { background: rgba(148, 163, 184, 0.15); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.3); }
+
+        /* Navegación */
+        #nav {
+            width: 260px;
+            background: var(--card);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        #nav h3 {
+            font-size: 0.85rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 0.6rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--muted);
+            border: 1px solid transparent;
+            margin-bottom: 0.4rem;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover { background: rgba(34, 211, 238, 0.1); color: var(--cyan); border-color: rgba(34, 211, 238, 0.3); }
+        .nav-item.active { background: rgba(34, 211, 238, 0.2); color: var(--cyan); border-color: var(--cyan); }
+
+        .nav-item .num {
+            display: inline-block;
+            width: 20px;
+            text-align: center;
+            margin-right: 0.5rem;
+            font-weight: 700;
+        }
+
+        /* Controles */
+        #controls {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .btn-nav {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            color: var(--text);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .btn-nav:hover { border-color: var(--cyan); color: var(--cyan); }
+
+        /* Progreso */
+        #progress {
+            position: absolute;
+            top: 0; left: 0; height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+            width: 0%;
+            z-index: 200;
+        }
+
+        /* Código */
+        code {
+            background: rgba(148, 163, 184, 0.1);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+            color: var(--cyan);
+        }
+
+        pre {
+            background: #0b1224;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 1rem;
+            font-size: 0.75rem;
+            overflow-x: auto;
+            color: var(--muted);
+            margin-top: 0.5rem;
+        }
+
+        pre code { background: none; padding: 0; color: var(--cyan); }
+
+        /* Fragmentos */
+        .fragment { opacity: 0; transition: opacity 0.3s ease; }
+        .fragment.visible { opacity: 1; }
+
+        @media (max-width: 1024px) {
+            #nav { display: none; }
+            #slides { border-left: none; }
+            .slide { padding: 1.5rem 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<nav id="nav">
+    <h3>Contenido</h3>
+    <div id="nav-items"></div>
+</nav>
+
+<div id="slides">
+    <!-- 01 Portada -->
+    <div class="slide active portada" data-index="0">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;">
+            <span class="portada-badge">SIS-0321 Sistemas de Información II</span>
+            <h1>Academia Técnica:<br>Cupos y Apertura de Cursos</h1>
+            <div class="portada-sub">Sistema de Apoyo a la Decisión basado en el patrón Saldo-Umbral-Alerta (SUA)</div>
+            <div class="portada-info">
+                <div><strong>Estudiante</strong>Cristhian Miguel Andres Tito Coapo</div>
+                <div><strong>Código</strong>P-01</div>
+                <div><strong>Docente</strong>Msc. Lic. Andrés Grover Albino Chambi</div>
+                <div><strong>Fecha</strong>22 de diciembre de 2026</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 02 Datos generales -->
+    <div class="slide" data-index="1">
+        <div class="slide-header">
+            <span class="slide-kicker">Datos generales</span>
+            <span class="slide-number">2 / 14</span>
+        </div>
+        <h2>Datos generales del proyecto</h2>
+        <div class="cards">
+            <div class="card">
+                <h4>Nombre</h4>
+                <p class="card-stat">Academia Técnica</p>
+                <p>cupos y apertura de cursos</p>
+            </div>
+            <div class="card">
+                <h4>Curso</h4>
+                <p class="card-stat">SIS-0321</p>
+                <p>Sistemas de Información II</p>
+            </div>
+            <div class="card">
+                <h4>Arquitectura</h4>
+                <p class="card-stat">MVC</p>
+                <p>Laravel 13</p>
+            </div>
+            <div class="card">
+                <h4>Backend</h4>
+                <p class="card-stat">PHP 8.4</p>
+                <p>Docker Compose</p>
+            </div>
+            <div class="card">
+                <h4>Base de datos</h4>
+                <p class="card-stat">PostgreSQL 18.7</p>
+                <p>Vistas SQL derivadas</p>
+            </div>
+            <div class="card">
+                <h4>Patrón</h4>
+                <p class="card-stat">SUA</p>
+                <p>Saldo-Umbral-Alerta</p>
+            </div>
+        </div>
+        <p style="margin-top:2rem;color:var(--muted);font-size:0.85rem;">Pregunta de negocio: ¿Qué cursos necesitan difusión HOY para asegurar su apertura?</p>
+    </div>
+
+    <!-- 03 Objetivos -->
+    <div class="slide" data-index="2">
+        <div class="slide-header">
+            <span class="slide-kicker">Objetivos</span>
+            <span class="slide-number">3 / 14</span>
+        </div>
+        <h2>Objetivos del proyecto</h2>
+        <h3 style="margin-bottom:1rem;">Objetivo general</h3>
+        <p>Implementar un sistema de información de apoyo a la decisión (DSS) basado en el patrón SUA que permita a un coordinador académico gestionar cursos, inscripciones y bajas, y determinar qué cursos necesitan difusión para asegurar su apertura.</p>
+        <h3 style="margin-top:1.5rem;margin-bottom:1rem;">Objetivos específicos</h3>
+        <div class="cards">
+            <div class="card">
+                <h4>1</h4>
+                <p>Modelar el dominio académico con reglas RN-01 a RN-05.</p>
+            </div>
+            <div class="card">
+                <h4>2</h4>
+                <p>Definir casos de uso y servicio de dominio (AcademiaService).</p>
+            </div>
+            <div class="card">
+                <h4>3</h4>
+                <p>Persistencia en PostgreSQL con transacciones y FOR UPDATE.</p>
+            </div>
+            <div class="card">
+                <h4>4</h4>
+                <p>API HTTP y vistas web con respuestas problem+json.</p>
+            </div>
+            <div class="card">
+                <h4>5</h4>
+                <p>Vistas SQL (v_ocupacion, v_alertas, v_resumen) y dataset dorado.</p>
+            </div>
+            <div class="card">
+                <h4>6</h4>
+                <p>Contenerizar con Docker Compose y documentar en README e informe UML.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 04 Marco teorico SUA -->
+    <div class="slide" data-index="3">
+        <div class="slide-header">
+            <span class="slide-kicker">Marco teórico</span>
+            <span class="slide-number">4 / 14</span>
+        </div>
+        <h2>Patrón Saldo-Umbral-Alerta (SUA)</h2>
+        <div class="cards">
+            <div class="card">
+                <h4>Saldo derivado</h4>
+                <p><code>ocupadas = inscripciones - bajas</code><br>Nunca se almacena ni se edita a mano.</p>
+            </div>
+            <div class="card">
+                <h4>Umbral</h4>
+                <p><code>minimo_apertura</code><br>Configurable por curso.</p>
+            </div>
+            <div class="card">
+                <h4>Alerta estricta</h4>
+                <p>Solo si <code>ocupadas &lt; minimo_apertura</code><br>La igualdad no alerta.</p>
+            </div>
+        </div>
+        <h3 style="margin-top:1.5rem;margin-bottom:0.75rem;">Reglas de negocio (RN-01 a RN-05)</h3>
+        <table>
+            <thead><tr><th>Regla</th><th>Enunciado</th></tr></thead>
+            <tbody>
+                <tr><td><strong>RN-01</strong></td><td>Saldo derivado: se calcula desde eventos, no se almacena.</td></tr>
+                <tr><td><strong>RN-02</strong></td><td>Rechazo: operación inválida no altera el saldo.</td></tr>
+                <tr><td><strong>RN-03</strong></td><td>Cantidad válida: mayores a cero, sin fechas imposibles.</td></tr>
+                <tr><td><strong>RN-04</strong></td><td>Alerta estricta: igual al umbral = sin alerta.</td></tr>
+                <tr><td><strong>RN-05</strong></td><td>Sin umbral (NULL) = sin alerta hasta configurarlo.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 05 Arquitectura MVC -->
+    <div class="slide" data-index="4">
+        <div class="slide-header">
+            <span class="slide-kicker">Arquitectura</span>
+            <span class="slide-number">5 / 14</span>
+        </div>
+        <h2>Arquitectura MVC (Laravel 13)</h2>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+            <div class="card" style="flex:1;min-width:200px;">
+                <h4 style="color:var(--green)">Modelo</h4>
+                <p style="font-size:0.85rem;">Curso, Estudiante, Inscripcion, Baja, AcademiaService</p>
+            </div>
+            <div class="card" style="flex:1;min-width:200px;">
+                <h4 style="color:var(--cyan)">Vista</h4>
+                <p style="font-size:0.85rem;">Blade, gestor, estudiante, dropdowns custom</p>
+            </div>
+            <div class="card" style="flex:1;min-width:200px;">
+                <h4 style="color:var(--violet)">Controlador</h4>
+                <p style="font-size:0.85rem;">CursoController, EstudianteController</p>
+            </div>
+        </div>
+        <h3 style="margin-bottom:1rem;">Flujo de datos</h3>
+        <pre><code>HTTP → Controlador → AcademiaService → Modelo → PostgreSQL
+                                     ↓
+                              Vistas SQL (v_ocupacion, v_alertas, v_resumen)</code></pre>
+        <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">El dominio no depende de la presentación ni de la infraestructura.</p>
+    </div>
+
+    <!-- 06 Casos de uso y modelo -->
+    <div class="slide" data-index="5">
+        <div class="slide-header">
+            <span class="slide-kicker">Análisis</span>
+            <span class="slide-number">6 / 14</span>
+        </div>
+        <h2>Casos de uso y modelo de dominio</h2>
+        <h3 style="margin-bottom:0.75rem;">Casos de uso (CU1 a CU9)</h3>
+        <table>
+            <thead><tr><th>ID</th><th>Caso de uso</th><th>Actor</th></tr></thead>
+            <tbody>
+                <tr><td>CU1</td><td>Registrar curso</td><td>Coordinador</td></tr>
+                <tr><td>CU2</td><td>Inscribirse en curso</td><td>Estudiante / CA</td></tr>
+                <tr><td>CU3</td><td>Dar de baja</td><td>Coordinador</td></tr>
+                <tr><td>CU4</td><td>Validar cupo (include)</td><td>CU2, CU3</td></tr>
+                <tr><td>CU5</td><td>Consultar ocupación</td><td>Coordinador</td></tr>
+                <tr><td>CU6</td><td>Configurar mínimo</td><td>Coordinador</td></tr>
+                <tr><td>CU7</td><td>Consultar alertas</td><td>Coordinador</td></tr>
+                <tr><td>CU8</td><td>Ver panel y resumen</td><td>Coordinador</td></tr>
+                <tr><td>CU9</td><td>Consultar mis inscripciones</td><td>Estudiante</td></tr>
+            </tbody>
+        </table>
+        <h3 style="margin-top:1.5rem;margin-bottom:0.75rem;">Modelo de dominio</h3>
+        <pre><code>Curso: id (UUID), nombre (único), capacidad, minimo_apertura (NULL)
+Estudiante: id (UUID), cedula (VARCHAR 20 UNIQUE), nombre, email
+Inscripcion: id, curso_id, estudiante_id, fecha (evento que SUMA)
+Baja: id, inscripcion_id, fecha, motivo (evento que RESTA)
+
+Curso 1-* Inscripcion
+Estudiante 1-0..* Inscripcion
+Inscripcion 1-0..1 Baja</code></pre>
+    </div>
+
+    <!-- 07 Base de datos -->
+    <div class="slide" data-index="6">
+        <div class="slide-header">
+            <span class="slide-kicker">Base de datos</span>
+            <span class="slide-number">7 / 14</span>
+        </div>
+        <h2>Esquema y vistas SQL</h2>
+        <h3 style="margin-bottom:0.75rem;">Tablas</h3>
+        <table>
+            <thead><tr><th>Tabla</th><th>Campos clave</th></tr></thead>
+            <tbody>
+                <tr><td>curso</td><td>id, nombre, capacidad, minimo_apertura</td></tr>
+                <tr><td>estudiante</td><td>id, cedula (UNIQUE), nombre, email</td></tr>
+                <tr><td>inscripcion</td><td>id, curso_id, estudiante_id, fecha_inscripcion</td></tr>
+                <tr><td>baja</td><td>id, inscripcion_id, fecha_baja, motivo</td></tr>
+            </tbody>
+        </table>
+        <h3 style="margin-top:1.5rem;margin-bottom:0.75rem;">Vistas SQL derivadas</h3>
+        <table>
+            <thead><tr><th>Vista</th><th>Propósito</th></tr></thead>
+            <tbody>
+                <tr><td>v_ocupacion</td><td>ocupadas = inscripciones - bajas por curso</td></tr>
+                <tr><td>v_alertas</td><td>Cursos bajo mínimo con brecha</td></tr>
+                <tr><td>v_resumen</td><td>cursos_en_alerta, brecha_total, total_cursos, total_ocupadas</td></tr>
+            </tbody>
+        </table>
+        <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Seeder idempotente: solo siembra si la tabla estudiante está vacía (preserva datos de usuario).</p>
+    </div>
+
+    <!-- 08 Endpoints -->
+    <div class="slide" data-index="7">
+        <div class="slide-header">
+            <span class="slide-kicker">API</span>
+            <span class="slide-number">8 / 14</span>
+        </div>
+        <h2>Endpoints API principales</h2>
+        <table>
+            <thead><tr><th>Método</th><th>Ruta</th><th>Historia</th></tr></thead>
+            <tbody>
+                <tr><td>POST</td><td>/api/cursos</td><td>H1 - Registrar curso</td></tr>
+                <tr><td>POST</td><td>/api/inscripciones</td><td>H2 - Inscribir estudiante</td></tr>
+                <tr><td>POST</td><td>/api/inscripciones/{id}/baja</td><td>H3 - Dar de baja</td></tr>
+                <tr><td>GET</td><td>/api/cursos</td><td>H4 - Ocupación derivada</td></tr>
+                <tr><td>PATCH</td><td>/api/cursos/{id}/minimo</td><td>H5 - Configurar mínimo</td></tr>
+                <tr><td>GET</td><td>/api/alertas</td><td>H6 - Alertas con brecha</td></tr>
+                <tr><td>GET</td><td>/api/resumen</td><td>H7-H8 - Panel y resumen</td></tr>
+            </tbody>
+        </table>
+        <div style="margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;">
+            <p style="margin:0;font-size:0.85rem;color:var(--muted);">Errores de negocio: <code>application/problem+json</code> con type, title, status, detail.</p>
+        </div>
+    </div>
+
+    <!-- 09 Historias H1-H8 -->
+    <div class="slide" data-index="8">
+        <div class="slide-header">
+            <span class="slide-kicker">Historias de usuario</span>
+            <span class="slide-number">9 / 14</span>
+        </div>
+        <h2>Historias H1 a H8</h2>
+        <table>
+            <thead><tr><th>ID</th><th>Historia</th><th>Prioridad</th></tr></thead>
+            <tbody>
+                <tr><td>H1</td><td>Registrar maestro de cursos</td><td><span class="badge badge-alta">Alta</span></td></tr>
+                <tr><td>H2</td><td>Inscribir + rechazo cupo lleno</td><td><span class="badge badge-alta">Alta</span></td></tr>
+                <tr><td>H3</td><td>Baja + rechazo duplicada</td><td><span class="badge badge-alta">Alta</span></td></tr>
+                <tr><td>H4</td><td>Saldo derivado</td><td><span class="badge badge-alta">Alta</span></td></tr>
+                <tr><td>H5</td><td>Mínimo de apertura</td><td><span class="badge badge-media">Media</span></td></tr>
+                <tr><td>H6</td><td>Alertas con brecha</td><td><span class="badge badge-media">Media</span></td></tr>
+                <tr><td>H7</td><td>Panel ordenado por brecha</td><td><span class="badge badge-media">Media</span></td></tr>
+                <tr><td>H8</td><td>Resumen pregunta base</td><td><span class="badge badge-media">Media</span></td></tr>
+            </tbody>
+        </table>
+        <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Metodología: ABP + Scrum personal en 9 sprints.</p>
+    </div>
+
+    <!-- 10 Vistas UI -->
+    <div class="slide" data-index="9">
+        <div class="slide-header">
+            <span class="slide-kicker">Interfaz de usuario</span>
+            <span class="slide-number">10 / 14</span>
+        </div>
+        <h2>Vistas web (sin login completo)</h2>
+        <div class="cards">
+            <div class="card">
+                <h4 style="color:var(--cyan)">Gestor Académico</h4>
+                <p style="font-size:0.85rem;color:var(--muted);">URL: /gestor</p>
+                <p style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem;">Resumen H8, ocupación, alertas, CRUD cursos/estudiantes, inscripciones y bajas, tarjetas de sección, filtros, ordenamiento, exportar CSV.</p>
+            </div>
+            <div class="card">
+                <h4 style="color:var(--violet)">Estudiante</h4>
+                <p style="font-size:0.85rem;color:var(--muted);">URL: /estudiante?cedula=...</p>
+                <p style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem;">Selector de actor ("Actuar como"), mis inscripciones, inscribirse en curso. No puede dar de baja.</p>
+            </div>
+        </div>
+        <h3 style="margin-top:1.5rem;margin-bottom:0.75rem;">Características UI</h3>
+        <ul style="color:var(--muted);font-size:0.9rem;line-height:1.8;margin-left:1.5rem;">
+            <li>Diseño dark futurista (fondo #0b1224, bordes luminosos cyan)</li>
+            <li>Dropdowns custom (sin selects nativos del navegador)</li>
+            <li>Interacciones inmediatas (fetch + toast, sin recargas)</li>
+            <li>Cambio de actor vía URL: /estudiante?cedula=1000003</li>
+        </ul>
+    </div>
+
+    <!-- 11 Dataset dorado -->
+    <div class="slide" data-index="10">
+        <div class="slide-header">
+            <span class="slide-kicker">Pruebas</span>
+            <span class="slide-number">11 / 14</span>
+        </div>
+        <h2>Dataset dorado y resultados</h2>
+        <table>
+            <thead><tr><th>Curso</th><th>Capacidad</th><th>Mínimo</th><th>Ocupadas</th><th>Alerta</th><th>Brecha</th></tr></thead>
+            <tbody>
+                <tr><td>Curso A - Excel Avanzado</td><td>20</td><td>10</td><td>7</td><td><span class="badge badge-alerta">SÍ</span></td><td>3</td></tr>
+                <tr><td>Curso B - Power BI</td><td>10</td><td>10</td><td>10</td><td>NO (igualdad)</td><td>0</td></tr>
+                <tr><td>Curso C - Python Básico</td><td>15</td><td>NULL</td><td>4</td><td>NO (sin umbral)</td><td>0</td></tr>
+            </tbody>
+        </table>
+        <div style="margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;">
+            <p style="margin:0;font-size:0.9rem;color:var(--text);"><strong>Resumen (H8):</strong> <code>/api/resumen</code> → <code>{"cursos_en_alerta":1,"brecha_total_plazas":3,"total_cursos":3,"total_ocupadas":21}</code></p>
+            <p style="margin:0.5rem 0 0;font-size:0.85rem;color:var(--muted);">Valida RN-04 (igualdad no alerta) y RN-05 (NULL sin umbral).</p>
+        </div>
+    </div>
+
+    <!-- 12 Conclusiones -->
+    <div class="slide" data-index="11">
+        <div class="slide-header">
+            <span class="slide-kicker">Conclusiones</span>
+            <span class="slide-number">12 / 14</span>
+        </div>
+        <h2>Conclusiones</h2>
+        <ul style="color:var(--muted);font-size:0.95rem;line-height:1.8;margin-left:1.5rem;">
+            <li class="fragment">El patrón SUA modela efectivamente el problema de apertura de cursos.</li>
+            <li class="fragment">MVC de Laravel 13 separa claramente dominio, presentación e infraestructura.</li>
+            <li class="fragment">Las vistas SQL derivadas centralizan el cálculo del saldo.</li>
+            <li class="fragment">Transacciones con <code>FOR UPDATE</code> garantizan consistencia.</li>
+            <li class="fragment">Dropdowns custom y tarjetas de sección mejoran la UX del coordinador.</li>
+            <li class="fragment">El sistema responde la pregunta base: ¿qué cursos necesitan difusión hoy?</li>
+        </ul>
+    </div>
+
+    <!-- 13 Recomendaciones -->
+    <div class="slide" data-index="12">
+        <div class="slide-header">
+            <span class="slide-kicker">Recomendaciones</span>
+            <span class="slide-number">13 / 14</span>
+        </div>
+        <h2>Recomendaciones futuras</h2>
+        <ul style="color:var(--muted);font-size:0.9rem;line-height:1.8;margin-left:1.5rem;">
+            <li class="fragment">Autenticación y autorización completa (roles coordinador/estudiante).</li>
+            <li class="fragment">Notificaciones automáticas cuando un curso entra en alerta.</li>
+            <li class="fragment">Historial de cambios de umbrales y ocupaciones (auditoría).</li>
+            <li class="fragment">Reportes exportables en PDF además de CSV.</li>
+            <li class="fragment">Despliegue en nube con HTTPS y dominio propio.</li>
+            <li class="fragment">Pruebas automatizadas (PHPUnit e integración).</li>
+            <li class="fragment">Paginación en tablas para grandes volúmenes de datos.</li>
+        </ul>
+    </div>
+
+    <!-- 14 Preguntas -->
+    <div class="slide portada" data-index="13">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;">
+            <span class="portada-badge" style="background:rgba(139, 92, 246, 0.1);border-color:rgba(139, 92, 246, 0.3);color:var(--violet);">Gracias por su atención</span>
+            <h1>¿Preguntas?</h1>
+            <div class="portada-sub">SIS-0321 - Proyecto Individual P-01</div>
+            <div style="margin-top:2rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.5rem;max-width:500px;">
+                <div style="font-size:0.75rem;color:var(--cyan);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem;">Repositorio y documentación</div>
+                <div style="font-size:0.85rem;color:var(--text);">github.com/andres921498/sis0321-tito-academia-tecnica</div>
+                <div style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;">docs/Informe-Modelado-UML-Academia-Tecnica.md<br>README.md<br>docs/plantilla-proyecto.md</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="controls">
+    <button class="btn-nav" id="btn-prev">◀ Anterior</button>
+    <button class="btn-nav" id="btn-next">Siguiente ▶</button>
+</div>
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const navItems = document.getElementById('nav-items');
+    const progress = document.getElementById('progress');
+    let current = 0;
+
+    function buildNav() {
+        slides.forEach((_, i) => {
+            const div = document.createElement('div');
+            div.className = 'nav-item' + (i === 0 ? ' active' : '');
+            div.innerHTML = `<span class="num">${i + 1}</span><span>${getSlideTitle(i)}</span>`;
+            div.onclick = () => goTo(i);
+            navItems.appendChild(div);
+        });
+    }
+
+    function getSlideTitle(i) {
+        const titles = [
+            'Portada', 'Datos generales', 'Objetivos', 'Marco teórico SUA',
+            'Arquitectura MVC', 'Casos de uso y modelo', 'Base de datos',
+            'Endpoints API', 'Historias H1-H8', 'Interfaz de usuario',
+            'Dataset dorado', 'Conclusiones', 'Recomendaciones', 'Preguntas'
+        ];
+        return titles[i] || 'Diapositiva ' + (i + 1);
+    }
+
+    function updateSlide(index) {
+        slides.forEach((s, i) => {
+            s.classList.toggle('active', i === index);
+        });
+        document.querySelectorAll('.nav-item').forEach((n, i) => {
+            n.classList.toggle('active', i === index);
+        });
+        progress.style.width = ((index / (slides.length - 1)) * 100) + '%';
+        current = index;
+    }
+
+    function goTo(index) {
+        if (index >= 0 && index < slides.length) {
+            updateSlide(index);
+        }
+    }
+
+    document.getElementById('btn-prev').onclick = () => goTo(current - 1);
+    document.getElementById('btn-next').onclick = () => goTo(current + 1);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') goTo(current + 1);
+        if (e.key === 'ArrowLeft') goTo(current - 1);
+        if (e.key === 'Home') goTo(0);
+        if (e.key === 'End') goTo(slides.length - 1);
+    });
+
+    buildNav();
+    updateSlide(0);
+</script>
+
+</body>
+</html>
