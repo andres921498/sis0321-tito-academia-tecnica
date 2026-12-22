@@ -305,6 +305,59 @@
             .slide { padding: 1.5rem 2rem; }
         }
     </style>
+<style id="mejoras">
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Figtree:wght@400;600;700&display=swap');
+:root{--bg:#081120;--surface:rgba(22,35,66,.72);--muted:#a9b8d0;--pre:#060d1c}
+html{font-size:clamp(14px,min(1.15vw,2.1vh),24px)}
+body{font-family:Figtree,'Segoe UI',system-ui,sans-serif;height:100dvh}
+h1,h2,.card-stat{font-family:Sora,'Segoe UI',sans-serif;letter-spacing:-.02em}
+#slides{min-width:0;overflow:hidden;background:radial-gradient(60% 55% at 90% 0,rgba(139,92,246,.2),transparent),radial-gradient(55% 50% at 0 100%,rgba(34,211,238,.14),transparent),var(--bg)}
+.slide,.slide.portada{background:transparent;justify-content:flex-start;overflow-y:auto;padding-bottom:6rem}
+.slide>*{flex-shrink:0}
+.slide.active{animation:entra .35s ease both}
+.slide.active.atras{animation-name:vuelve}
+@keyframes entra{from{opacity:0;transform:translateX(28px)}}
+@keyframes vuelve{from{opacity:0;transform:translateX(-28px)}}
+.portada>div{height:auto!important;margin:auto 0}
+.portada h1{font-size:3.2rem;line-height:1.12}
+h2{font-size:2rem}
+.card,table,.portada-info{backdrop-filter:blur(10px);box-shadow:0 12px 30px -18px #000}
+.card{cursor:pointer;transition:transform .2s,border-color .2s,opacity .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.cards:has(.marcada) .card:not(.marcada){opacity:.4}
+.marcada{border-color:var(--cyan)!important;box-shadow:0 0 0 2px var(--cyan)}
+table{border-collapse:separate;border-spacing:0}
+tbody tr{cursor:pointer}
+tr.marcada td{background:rgba(34,211,238,.16);color:var(--text)}
+tr.marcada{box-shadow:none}
+.badge-alerta{background:rgba(244,114,182,.18);color:var(--red);border:1px solid var(--red)}
+pre{background:var(--pre)}
+.fragment{transform:translateX(-14px);transition:.35s}
+.fragment.visible{transform:none}
+li::marker{color:var(--cyan)}
+#nav{flex-shrink:0;transition:margin .3s}
+body.sin-menu #nav{margin-left:-260px}
+.nav-item.active{box-shadow:inset 4px 0 var(--cyan)}
+#progress{height:4px;transition:width .35s}
+#controls{gap:.35rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:50px;padding:.35rem;white-space:nowrap;transition:opacity .4s;box-shadow:0 10px 30px -10px #000}
+body.quieto #controls:not(:hover):not(:focus-within){opacity:0}
+.btn-nav{background:transparent;font-family:inherit;padding:.5rem .8rem}
+.btn-nav:focus-visible,.nav-item:focus-visible,.mini:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#reloj{font-variant-numeric:tabular-nums}
+#laser{position:fixed;width:16px;height:16px;margin:-8px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 16px 6px rgba(255,59,92,.6);pointer-events:none;z-index:500;display:none}
+body.laser #laser{display:block}
+body.laser #slides{cursor:none}
+#vista,#ayuda{position:fixed;inset:0;z-index:300;background:var(--bg);display:none;overflow:auto;padding:2rem}
+#vista.ver{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:1rem;align-content:start}
+#ayuda.ver{display:grid;place-content:center;line-height:2.2}
+.mini{position:relative;height:160px;overflow:hidden;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
+.mini:hover,.mini.actual{border-color:var(--cyan)}
+.mini .slide{display:flex;width:1024px;height:640px;transform:scale(.25);transform-origin:0 0;animation:none;pointer-events:none;overflow:hidden}
+.mini .fragment{opacity:1;transform:none}
+body.claro{--bg:#f3f6fc;--card:#fff;--surface:rgba(255,255,255,.88);--text:#0f1b33;--muted:#465673;--cyan:#0e7490;--violet:#6d28d9;--green:#047857;--red:#be185d;--line:rgba(15,27,51,.16);--pre:#e8eef9}
+@media(max-width:700px){.slide{padding:1.25rem 1rem 6rem}.portada h1{font-size:2rem}.portada-info{grid-template-columns:1fr}#controls .extra{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
@@ -743,5 +796,57 @@ Inscripcion 1-0..1 Baja</code></pre>
     updateSlide(0);
 </script>
 
+<div id="laser"></div><div id="vista"></div>
+<div id="ayuda"><div>→ / Espacio: avanzar<br>←: retroceder<br>G: vista general<br>F: pantalla completa<br>M: mostrar u ocultar menú<br>L: puntero láser<br>C: tema claro u oscuro<br>T: reiniciar cronómetro<br>Clic en tarjeta o fila: resaltar<br>Esc: cerrar</div></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), body=document.body, vista=$('#vista'), ayuda=$('#ayuda');
+const base=updateSlide;
+updateSlide=i=>{const atras=i<current;base(i);slides[i].classList.toggle('atras',atras);slides[i].scrollTop=0;
+ history.replaceState(null,'','#'+(i+1));document.querySelectorAll('.nav-item')[i].scrollIntoView({block:'nearest'})};
+const next=()=>{const f=slides[current].querySelector('.fragment:not(.visible)');
+ if(f){f.classList.add('visible');f.scrollIntoView({block:'nearest'})}else goTo(current+1)};
+const prev=()=>{const v=slides[current].querySelectorAll('.fragment.visible');
+ v.length?v[v.length-1].classList.remove('visible'):goTo(current-1)};
+$('#btn-prev').onclick=prev;$('#btn-next').onclick=next;
+const general=()=>{if(vista.classList.toggle('ver')){vista.innerHTML='';slides.forEach((s,i)=>{
+ const m=document.createElement('div');m.className='mini'+(i===current?' actual':'');m.tabIndex=0;
+ const c=s.cloneNode(true);c.classList.add('active');m.append(c);
+ m.onclick=()=>{vista.classList.remove('ver');goTo(i)};m.onkeydown=e=>{if(e.key==='Enter')m.click()};vista.append(m)})}};
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+const acciones={g:general,f:full,m:()=>body.classList.toggle('sin-menu'),l:()=>body.classList.toggle('laser'),
+ c:()=>body.classList.toggle('claro'),t:()=>inicio=Date.now(),'?':()=>ayuda.classList.toggle('ver')};
+const barra=$('#controls');
+[['▦','g','Vista general'],['⛶','f','Pantalla completa'],['☰','m','Menú'],['◉','l','Puntero láser'],['◐','c','Tema'],['00:00','t','Reiniciar cronómetro'],['?','?','Ayuda']].forEach(([txt,k,n])=>{
+ const b=document.createElement('button');b.className='btn-nav'+(k==='g'?'':' extra');b.textContent=txt;b.title=n;b.setAttribute('aria-label',n);
+ if(k==='t')b.id='reloj';b.onclick=()=>{acciones[k]();b.blur()};barra.append(b)});
+let inicio=Date.now();
+setInterval(()=>{const s=Math.floor((Date.now()-inicio)/1000);$('#reloj').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key;
+ if((k===' '||k==='Enter')&&e.target.closest('button,.mini,.nav-item')){if(k==='Enter'&&e.target.matches('.nav-item'))e.target.click();e.stopImmediatePropagation();return}
+ let ok=true;
+ if(k==='Escape'){vista.classList.remove('ver');ayuda.classList.remove('ver')}
+ else if(acciones[k.toLowerCase()])acciones[k.toLowerCase()]();
+ else if(vista.classList.contains('ver'))ok=false;
+ else if(['ArrowRight','PageDown',' '].includes(k))next();
+ else if(['ArrowLeft','PageUp'].includes(k))prev();
+ else if(k==='Home')goTo(0);
+ else if(k==='End')goTo(slides.length-1);
+ else ok=false;
+ e.stopImmediatePropagation();if(ok)e.preventDefault()},true);
+ayuda.onclick=()=>ayuda.classList.remove('ver');
+document.querySelectorAll('.nav-item').forEach(n=>n.tabIndex=0);
+$('#slides').addEventListener('click',e=>{const el=e.target.closest('.card,tbody tr');if(el&&!String(getSelection()))el.classList.toggle('marcada')});
+let x,y,espera;
+addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(vista.classList.contains('ver')||e.target.closest('pre,.table-wrap,table'))return;
+ const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))dx<0?next():prev()});
+addEventListener('pointermove',e=>{$('#laser').style.left=e.clientX+'px';$('#laser').style.top=e.clientY+'px';
+ body.classList.remove('quieto');clearTimeout(espera);espera=setTimeout(()=>body.classList.add('quieto'),2500)});
+const h=parseInt(location.hash.slice(1));if(h)goTo(h-1);
+})();
+</script>
 </body>
 </html>

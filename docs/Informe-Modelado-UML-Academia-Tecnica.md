@@ -169,7 +169,45 @@ Cada sprint aplicó su propia planificación, bitácora y definición de termina
 
 Relaciones: CU2 ..> CU4 «include»; CU3 ..> CU4 «include».
 
-### 5.3. Modelo de dominio
+### 5.3. Diagrama 5.1 - Casos de Uso
+
+**Propósito:** ¿Qué hace el sistema y para quién?
+
+**Actores:** Coordinador Académico (CA), Estudiante (E).
+
+**Relaciones:** CA → CU1, CU3, CU5, CU6, CU7, CU8, CU2; E → CU2, CU9; CU2 ..> CU4 «include»; CU3 ..> CU4 «include».
+
+```plantuml
+@startuml
+left to right direction
+actor "Coordinador Academico" as CA
+actor "Estudiante" as E
+rectangle "AcademiaTecnica" {
+  usecase "Registrar curso" as CU1
+  usecase "Inscribirse en curso" as CU2
+  usecase "Dar de baja" as CU3
+  usecase "Validar cupo" as CU4
+  usecase "Consultar ocupaci��n" as CU5
+  usecase "Configurar m��nimo" as CU6
+  usecase "Consultar alertas" as CU7
+  usecase "Ver panel y resumen" as CU8
+  usecase "Consultar mis inscripciones" as CU9
+}
+CA --> CU1
+CA --> CU2
+CA --> CU3
+CA --> CU5
+CA --> CU6
+CA --> CU7
+CA --> CU8
+E --> CU2
+E --> CU9
+CU2 ..> CU4 : >>
+CU3 ..> CU4 : >>
+@enduml
+```
+
+### 5.4. Modelo de dominio
 
 ```
 Curso: id (UUID), nombre (único), capacidad, minimo_apertura (opcional/NULL)
@@ -179,6 +217,424 @@ Baja: id, inscripcion_id, fecha_baja, motivo                (evento que resta)
 ```
 
 **Nota (RN-01):** La existencia (plazas ocupadas) NO es un atributo. Se deriva de los eventos.
+
+### 5.5. Diagrama 5.2 - Clases
+
+**Propósito:** ¿Cuál es la estructura estática del dominio?
+
+**Nota (RN-01):** La existencia (plazas ocupadas) NO es un atributo; se deriva de los eventos.
+
+```plantuml
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Curso {
+  id : UUID
+  nombre : String
+  capacidad : Integer
+  minimo_apertura : Integer [0..1]
+}
+class Estudiante {
+  id : UUID
+  nombre : String
+  email : String
+}
+class Inscripcion {
+  id : UUID
+  curso_id : UUID
+  estudiante_id : UUID
+  fecha : DateTime
+}
+class Baja {
+  id : UUID
+  inscripcion_id : UUID
+  fecha : DateTime
+  motivo : String
+}
+
+Curso "1" *-- "1..*" Inscripcion : registra >
+Estudiante "1" -- "0..*" Inscripcion : realiza >
+Inscripcion "1" -- "0..1" Baja : tiene >
+
+note bottom of Curso
+  La existencia (plazas ocupadas) NO es un atributo:
+  se deriva de los eventos (inscripciones - bajas).
+  Esto es RN-01 modelado.
+end note
+@enduml
+```
+
+### 5.6. Diagrama 5.3 - Objetos (Dataset dorado)
+
+**Propósito:** ¿El modelo soporta el escenario real? Valida los tres casos borde.
+
+**Objetos:** 10 estudiantes + 3 cursos:
+- Curso A - Excel Avanzado: capacidad 20, mínimo 10, 7 inscripciones → **ALERTA**, brecha 3
+- Curso B - Power BI: capacidad 10, mínimo 10, 10 inscripciones → SIN ALERTA (igualdad, RN-04)
+- Curso C - Python Básico: capacidad 15, mínimo NULL, 4 inscripciones → SIN ALERTA (sin umbral, RN-05)
+
+**Resumen esperado:** 1 curso en alerta, brecha total 3 plazas.
+
+```plantuml
+@startuml
+object "estudiante_1 : Estudiante" as e1 {
+  nombre = "Estudiante 1"
+  email = "e1@academia.edu"
+}
+object "estudiante_2 : Estudiante" as e2 {
+  nombre = "Estudiante 2"
+  email = "e2@academia.edu"
+}
+object "estudiante_3 : Estudiante" as e3 {
+  nombre = "Estudiante 3"
+  email = "e3@academia.edu"
+}
+
+object "curso_A : Curso" as cA {
+  nombre = "Curso A - Excel Avanzado"
+  capacidad = 20
+  minimo_apertura = 10
+}
+object "inscripcion_A1 : Inscripcion" as iA1
+object "inscripcion_A2 : Inscripcion" as iA2
+object "inscripcion_A3 : Inscripcion" as iA3
+object "inscripcion_A4 : Inscripcion" as iA4
+object "inscripcion_A5 : Inscripcion" as iA5
+object "inscripcion_A6 : Inscripcion" as iA6
+object "inscripcion_A7 : Inscripcion" as iA7
+
+object "curso_B : Curso" as cB {
+  nombre = "Curso B - Power BI"
+  capacidad = 10
+  minimo_apertura = 10
+}
+object "inscripcion_B1 : Inscripcion" as iB1
+object "inscripcion_B2 : Inscripcion" as iB2
+object "inscripcion_B3 : Inscripcion" as iB3
+object "inscripcion_B4 : Inscripcion" as iB4
+object "inscripcion_B5 : Inscripcion" as iB5
+object "inscripcion_B6 : Inscripcion" as iB6
+object "inscripcion_B7 : Inscripcion" as iB7
+object "inscripcion_B8 : Inscripcion" as iB8
+object "inscripcion_B9 : Inscripcion" as iB9
+object "inscripcion_B10 : Inscripcion" as iB10
+
+object "curso_C : Curso" as cC {
+  nombre = "Curso C - Python Básico"
+  capacidad = 15
+  minimo_apertura = null
+}
+object "inscripcion_C1 : Inscripcion" as iC1
+object "inscripcion_C2 : Inscripcion" as iC2
+object "inscripcion_C3 : Inscripcion" as iC3
+object "inscripcion_C4 : Inscripcion" as iC4
+
+cA -- iA1
+cA -- iA2
+cA -- iA3
+cA -- iA4
+cA -- iA5
+cA -- iA6
+cA -- iA7
+
+cB -- iB1
+cB -- iB2
+cB -- iB3
+cB -- iB4
+cB -- iB5
+cB -- iB6
+cB -- iB7
+cB -- iB8
+cB -- iB9
+cB -- iB10
+
+cC -- iC1
+cC -- iC2
+cC -- iC3
+cC -- iC4
+
+e1 -- iA1
+e2 -- iA2
+e3 -- iA3
+
+note bottom of cA : 7 ocupadas, min 10 -> ALERTA, brecha 3
+note bottom of cB : 10 ocupadas, min 10 -> sin alerta (igualdad)
+note bottom of cC : 4 ocupadas, min NULL -> sin alerta (sin umbral)
+@enduml
+```
+
+### 5.7. Diagrama 5.4 - Secuencia
+
+**Escenario A - Estudiante se inscribe (evento que suma con validación de cupo):**
+
+```plantuml
+@startuml
+actor "Estudiante" as E
+participant "Vista (Blade)" as V
+participant "Api\InscripcionController" as IC
+participant "AcademiaService" as S
+database "PostgreSQL" as DB
+
+E -> V : seleccionar curso y enviar inscripci��n
+V -> IC : POST /api/inscripciones (curso_id, estudiante_id)
+IC -> S : inscribir(estudiante_id, curso_id)
+S -> DB : BEGIN TRANSACTION
+S -> DB : SELECT * FROM curso WHERE id = ? FOR UPDATE
+S -> DB : SELECT COUNT(*) FROM inscripcion WHERE curso_id = ?
+alt cupo lleno (ocupadas >= capacidad)
+  S --> IC : error cupo_lleno
+  IC --> V : 409 problem+json
+  V --> E : mensaje "Cupo lleno"
+else valida
+  S -> DB : INSERT INTO inscripcion (curso_id, estudiante_id, fecha)
+  S -> DB : COMMIT
+  S --> IC : inscripcion registrada
+  IC --> V : 201 Created
+  V --> E : inscripcion confirmada, saldo actualizado
+end
+@enduml
+```
+
+**Escenario B - Coordinador da de baja (evento que resta con rechazo):**
+
+```plantuml
+@startuml
+actor "Coordinador" as C
+participant "Vista (Blade)" as V
+participant "CursoController" as CC
+participant "AcademiaService" as S
+database "PostgreSQL" as DB
+
+C -> V : solicitar baja (inscripcion_id, motivo)
+V -> CC : DELETE /api/inscripciones/{id}
+CC -> S : darBaja(inscripcion_id, motivo)
+S -> DB : BEGIN TRANSACTION
+S -> DB : SELECT * FROM inscripcion WHERE id = ? FOR UPDATE
+alt inscripcion no existe
+  S --> CC : error inscripcion_inexistente
+  CC --> V : 404 problem+json
+  V --> C : mensaje "Inscripcion no encontrada"
+else inscripcion ya tiene baja
+  S --> CC : error baja_duplicada
+  CC --> V : 409 problem+json
+  V --> C : mensaje "La inscripcion ya fue dada de baja"
+else valida
+  S -> DB : INSERT INTO baja (inscripcion_id, motivo, fecha)
+  S -> DB : COMMIT
+  S --> CC : baja registrada
+  CC --> V : 204 No Content
+  V --> C : baja confirmada, saldo recalculado
+end
+@enduml
+```
+
+**Punto clave:** RN-02 no es un CHECK: depende de varias filas (inscripción + baja existente), se resuelve en la capa de negocio dentro de una transacción con bloqueo.
+
+### 5.8. Diagrama 5.5 - Actividades
+
+**Propósito:** ¿Cómo fluye el proceso de negocio completo?
+
+**Swimlanes:** Coordinador Académico | Sistema | Estudiante
+
+```plantuml
+@startuml
+|Coordinador| start
+:Abre el panel de ocupaci��n;
+|Sistema|
+:Calcula ocupadas = inscripciones - bajas (v_ocupacion);
+:Genera alertas y brechas (v_alertas);
+|Coordinador|
+if (��Hay cursos en alerta?) then (s��)
+  :Decide quǸ curso difundir segǧn brecha;
+  :Registra curso / da de baja;
+  else (no)
+  :Continǧa la operaci�n;
+endif
+|Estudiante|
+:Selecciona curso y se inscribe;
+|Sistema|
+:Valida cupo disponible (v_ocupacion);
+if (��Cupo disponible?) then (s��)
+  :Registra inscripci��n;
+  else (no)
+  :Rechaza inscripci��n (cupo lleno);
+endif
+|Sistema|
+:Recalcula saldos y actualiza el panel;
+stop
+@enduml
+```
+
+**Punto clave:** La decisión de difundir es humana; el cálculo es del sistema. Eso es un DSS (Sistema de Apoyo a Decisiones), no un autómata.
+
+### 5.9. Diagrama 5.6 - Estados
+
+**Propósito:** ¿Cómo evoluciona la entidad clave (Curso)?
+
+**Estados:** SinUmbral (mínimo = NULL), EnNivel (ocupadas >= mínimo), BajoMinimo (ocupadas < mínimo, alerta).
+
+**Guardas estrictas:** La igualdad (ocupadas == mínimo) nunca activa la alerta.
+
+```plantuml
+@startuml
+[*] --> SinUmbral : crear curso (mínimo = null)
+state SinUmbral : mínimo = null (RN-05)
+state EnNivel : ocupadas >= mínimo
+state BajoMinimo : ocupadas < mínimo (alerta)
+
+SinUmbral --> EnNivel : configurar_Minimo [ocupadas >= mínimo]
+SinUmbral --> BajoMinimo : configurar_Minimo [ocupadas < mínimo]
+EnNivel --> EnNivel : inscripción registrada [ocupadas >= mínimo]
+EnNivel --> BajoMinimo : inscripción registrada [ocupadas < mínimo]
+BajoMinimo --> EnNivel : inscripción registrada [ocupadas >= mínimo]
+BajoMinimo --> BajoMinimo : inscripción registrada [ocupadas < mínimo]
+BajoMinimo --> BajoMinimo : baja registrada [ocupadas < mínimo]
+BajoMinimo --> EnNivel : baja registrada [ocupadas >= mínimo]
+@enduml
+```
+
+### 5.10. Diagrama 5.7 - Componentes
+
+**Propósito:** ¿Qué módulos de software existen?
+
+**Componentes:** Vista Blade (frontend), API Laravel (backend), Controladores, AcademiaService, Modelos Eloquent, Vistas SQL (v_ocupacion, v_alertas, v_resumen), PostgreSQL 18.7.
+
+```plantuml
+@startuml
+component "Vista Blade" as UI
+component "API Laravel" as API {
+  component "Controladores" as Ctrl
+  component "AcademiaService" as Svc
+  component "Modelos Eloquent" as Models
+}
+database "PostgreSQL 18.7" as DB
+
+UI ..> API : fetch /api (JSON)
+API --> UI : problem+json / HTML
+Ctrl ..> Svc : llama casos de uso
+Svc ..> Models : consulta/escribe
+Svc --> DB : SQL (Query Builder, vistas)
+Models ..> DB : Eloquent / Query Builder
+@enduml
+```
+
+**Punto clave:** El módulo de alertas consume existencias desde las vistas; no las recalcula por su cuenta. Una sola fuente de verdad.
+
+### 5.11. Diagrama 5.8 - Paquetes (Arquitectura MVC)
+
+**Propósito:** ¿Cómo se organizan las capas del software?
+
+**Paquetes:** Presentation, Application, Domain, Infrastructure. Regla de dependencia: cada capa solo conoce a la capa inmediatamente inferior.
+
+```plantuml
+@startuml
+allowmixing
+skinparam monochrome false
+skinparam shadowing false
+skinparam handwritten false
+skinparam defaultTextAlignment center
+skinparam packageStyle rectangle
+skinparam roundCorner 10
+
+title Arquitectura MVC - Academia Técnica: Cupos y Apertura de Cursos
+
+top to bottom direction
+
+package "Presentation\nCapa de presentación\n(Rutas, Controladores, Vistas Blade)" as Presentation #E8F5E9 {
+  class "web.php\nRutas web" as Web
+  class "api.php\nRutas API" as Api
+  class "CursoController\nSaludController\nApi/*" as Controladores
+  class "resources/views/\nVistas Blade" as Vistas
+}
+
+package "Application\nCapa de aplicación\n(Servicio de dominio)" as Application #FFF9C4 {
+  class "AcademiaService\nCasos de uso SUA" as Svc
+}
+
+package "Domain\nCapa de dominio\n(Modelos y reglas de negocio)" as Domain #E3F2FD {
+  class "Curso\nEntidad" as Curso
+  class "Inscripcion\nEntidad" as Inscripcion
+  class "Baja\nEntidad" as Baja
+}
+
+package "Infrastructure\nCapa de infraestructura\n(BD, migraciones, vistas SQL)" as Infrastructure #FCE4EC {
+  class "database/migrations/\nMigraciones" as Mig
+  class "database/seeders/\nSeeders" as Seed
+  class "v_ocupacion\nv_alertas\nv_resumen" as VistasSQL
+  database "PostgreSQL 18.7\nBD �academia�" as DB
+}
+
+Web ..> Svc : usa
+Api ..> Svc : usa
+Controladores ..> Svc : prepara datos
+Vistas ..> Svc : muestra datos
+
+Svc ..> Curso : consulta
+Svc ..> Inscripcion : consulta
+Svc ..> Baja : consulta
+
+Svc --> Mig : ejecuta
+Svc --> Seed : ejecuta
+Svc --> VistasSQL : consulta
+
+Mig --> DB : crea esquema
+Seed --> DB : carga datos
+VistasSQL --> DB : lee tablas
+
+note bottom of Domain
+  Flujo: HTTP -> Controlador -> Servicio -> Modelo -> BD
+  El Domain no depende de Presentation ni Infrastructure.
+end note
+
+@enduml
+```
+
+### 5.12. Diagrama 5.9 - Despliegue
+
+**Propósito:** ¿Cómo se despliega el sistema?
+
+**Nodos:** PC del coordinador (navegador) → Host con Docker Engine → Contenedor `app` (Laravel + PHP 8.4, :8080) y Contenedor `db` (PostgreSQL 18.7, :5432 red interna) → Volumen `pgdata` para persistencia.
+
+```plantuml
+@startuml
+skinparam shadowing false
+skinparam defaultTextAlignment center
+
+node "PC del coordinador\n(navegador)" as PC {
+  artifact "Navegador web\nhttp://127.0.0.1:8080" as Browser
+}
+
+node "Host\nDocker Engine + compose" as HOST {
+  node "Contenedor �app�\nLaravel 13 + PHP 8.4\n:8080" as APP {
+    artifact "artisan serve\npublic/index.php" as Laravel
+    artifact "app/ (MVC)" as AppCode
+  }
+  node "Contenedor �db�\nPostgreSQL 18.7-trixie\n:5432 (red interna)" as DB {
+    artifact "PostgreSQL 18.7\nBD �academia�" as PG
+    database "pgdata (volumen)" as VOL
+    artifact "01_schema � 02_seed\n03_vistas (init)" as INIT
+  }
+}
+
+Browser --> Laravel : HTTP\n127.0.0.1:8080
+Laravel --> PG : Query Builder\ndb:5432 (red interna)
+PG --> VOL : persistencia
+INIT --> PG : solo 1.er arranque\n(volumen vacio)
+
+note right of APP
+  El puerto 5432 no se publica al host:
+  solo la API lo alcanza por la red interna.
+  Reinicio al dataset dorado:
+  docker compose down -v && docker compose up -d
+end note
+
+note bottom of HOST
+  Publicación solo en loopback (127.0.0.1).
+  Arranque: docker compose up -d --build
+end note
+@enduml
+```
 
 ---
 

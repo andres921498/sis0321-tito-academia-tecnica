@@ -250,3 +250,12 @@ docker compose exec db psql -U academia -d academia -c 'SELECT * FROM v_alertas;
 - Evidencia Sprint 9: `docs/evidencias/avance9-tarjetas-seccion.md`
 - SQL y ERD originales: `database/sql/`
 - Instrucciones del docente: `docs/instrucciones/`
+
+## 12. Enlaces del estudiante
+
+| Elemento | Enlace |
+| --- | --- |
+| **Video de sustentación (YouTube)** | https://youtube.com/ |
+| **Tablero Trello** | https://trello.com/ |
+| **Repositorio GitHub** | https://github.com/andres921498/sis0321-tito-academia-tecnica |
+
