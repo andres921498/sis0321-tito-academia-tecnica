@@ -9,15 +9,15 @@
 
         :root {
             --bg: #0a0f1a;
-            --card: #131d33;
-            --surface: rgba(20, 31, 58, 0.9);
+            --card: rgba(20, 31, 58, 0.85);
+            --surface: rgba(34, 211, 238, 0.06);
             --cyan: #22d3ee;
             --violet: #8b5cf6;
             --green: #34d399;
             --red: #f472b6;
             --text: #ffffff;
             --muted: #94a3b8;
-            --line: rgba(148, 163, 184, 0.2);
+            --line: rgba(148, 163, 184, 0.15);
         }
 
         body {
@@ -26,43 +26,37 @@
             color: var(--text);
             height: 100vh;
             overflow: hidden;
-            display: flex;
         }
 
-        /* Presentación */
+        /* Contenedor de la presentación */
         #slides {
-            flex: 1;
+            width: 100vw;
+            height: 100vh;
             position: relative;
+            overflow: hidden;
         }
 
         .slide {
             position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            padding: 2.5rem 4rem;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            padding: 3rem 4rem;
             display: none;
             flex-direction: column;
-            justify-content: space-between;
             background: var(--bg);
-            border-left: 1px solid var(--line);
-            transition: opacity 0.3s ease;
+            transition: opacity 0.35s ease;
         }
 
         .slide.active { display: flex; }
 
+        /* Encabezado de diapositiva */
         .slide-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 1.5rem;
-        }
-
-        .slide-number {
-            font-size: 0.75rem;
-            color: var(--muted);
-            background: var(--surface);
-            padding: 0.25rem 0.6rem;
-            border-radius: 6px;
-            border: 1px solid var(--line);
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--line);
         }
 
         .slide-kicker {
@@ -71,21 +65,29 @@
             letter-spacing: 0.15em;
             color: var(--cyan);
             font-weight: 700;
-            margin-bottom: 0.5rem;
             display: block;
+            margin-bottom: 0.5rem;
         }
 
-        h1, h2, h3 { color: var(--text); }
-        h1 { font-size: 2.2rem; line-height: 1.1; margin-bottom: 0.5rem; }
-        h2 { font-size: 1.6rem; margin-bottom: 0.75rem; }
-        h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--cyan); }
+        .slide-number {
+            font-size: 0.75rem;
+            color: var(--muted);
+            background: var(--card);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+        }
 
-        p { color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
+        h1 { font-size: 2.6rem; line-height: 1.1; margin-bottom: 1rem; color: var(--text); }
+        h2 { font-size: 1.8rem; line-height: 1.2; margin-bottom: 1.5rem; color: var(--text); }
+        h3 { font-size: 1.3rem; color: var(--cyan); margin-bottom: 0.75rem; }
 
-        /* Portada */
+        p { color: var(--muted); line-height: 1.7; font-size: 1rem; }
+
+        /* ================= PORTADA ================= */
         .portada {
-            justify-content: center;
             align-items: center;
+            justify-content: center;
             text-align: center;
             background: linear-gradient(135deg, #0a0f1a 0%, #131d33 100%);
         }
@@ -95,43 +97,43 @@
             background: rgba(34, 211, 238, 0.1);
             border: 1px solid rgba(34, 211, 238, 0.3);
             color: var(--cyan);
-            padding: 0.6rem 1.2rem;
+            padding: 0.7rem 1.4rem;
             border-radius: 50px;
             font-size: 0.85rem;
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
         }
 
-        .portada h1 { font-size: 3rem; margin-bottom: 1rem; }
-        .portada-sub { font-size: 1.3rem; color: var(--muted); margin-bottom: 2rem; }
+        .portada h1 { font-size: 3.5rem; margin-bottom: 1.5rem; }
+        .portada-sub { font-size: 1.4rem; color: var(--muted); margin-bottom: 3rem; max-width: 700px; margin-left: auto; margin-right: auto; }
 
         .portada-info {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
+            gap: 1.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
             text-align: left;
-            margin-top: 2rem;
-            background: var(--surface);
-            padding: 1.5rem;
-            border-radius: 16px;
-            border: 1px solid var(--line);
         }
 
-        .portada-info div { font-size: 0.9rem; }
-        .portada-info strong { color: var(--cyan); display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+        .portada-info div { font-size: 0.95rem; }
+        .portada-info strong { color: var(--cyan); display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.25rem; }
 
-        /* Tarjetas */
+        /* ================= TARJETAS ================= */
         .cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1rem;
-            margin-top: 1rem;
+            gap: 1.25rem;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .card {
-            background: var(--surface);
+            background: var(--card);
             border: 1px solid var(--line);
             border-radius: 14px;
-            padding: 1.25rem;
+            padding: 1.5rem;
             position: relative;
             overflow: hidden;
         }
@@ -144,21 +146,24 @@
         }
 
         .card h4 { font-size: 0.9rem; color: var(--cyan); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.08em; }
-        .card p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+        .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
 
         .card-stat { font-size: 2rem; font-weight: 800; color: var(--text); margin: 0.5rem 0; }
 
-        /* Tablas */
+        /* ================= TABLAS ================= */
         .table-wrap {
             overflow-x: auto;
-            margin-top: 1rem;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.85rem;
-            background: var(--surface);
+            font-size: 0.9rem;
+            background: var(--card);
             border-radius: 12px;
             overflow: hidden;
             border: 1px solid var(--line);
@@ -167,16 +172,16 @@
         th {
             background: rgba(34, 211, 238, 0.08);
             color: var(--cyan);
-            padding: 0.75rem;
+            padding: 1rem;
             text-align: left;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.08em;
             border-bottom: 1px solid var(--line);
         }
 
         td {
-            padding: 0.75rem;
+            padding: 1rem;
             border-bottom: 1px solid var(--line);
             color: var(--muted);
         }
@@ -185,7 +190,7 @@
 
         .badge {
             display: inline-block;
-            padding: 0.2rem 0.6rem;
+            padding: 0.25rem 0.7rem;
             border-radius: 50px;
             font-size: 0.7rem;
             font-weight: 700;
@@ -195,73 +200,92 @@
         .badge-alta { background: rgba(52, 211, 153, 0.15); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.3); }
         .badge-media { background: rgba(244, 114, 182, 0.15); color: var(--red); border: 1px solid rgba(244, 114, 182, 0.3); }
         .badge-gris { background: rgba(148, 163, 184, 0.15); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.3); }
+        .badge-alerta { background: rgba(244, 114, 182, 0.15); color: var(--red); border: 1px solid rgba(244, 114, 182, 0.3); }
 
-        /* Navegación */
-        #nav {
-            width: 260px;
-            background: var(--card);
-            border-right: 1px solid var(--line);
-            display: flex;
-            flex-direction: column;
-            padding: 1.5rem;
-            overflow-y: auto;
-        }
-
-        #nav h3 {
-            font-size: 0.85rem;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            margin-bottom: 1rem;
-            border-bottom: 1px solid var(--line);
-            padding-bottom: 0.5rem;
-        }
-
-        .nav-item {
-            padding: 0.6rem 0.8rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            color: var(--muted);
-            border: 1px solid transparent;
-            margin-bottom: 0.4rem;
-            transition: 0.2s;
-        }
-
-        .nav-item:hover { background: rgba(34, 211, 238, 0.1); color: var(--cyan); border-color: rgba(34, 211, 238, 0.3); }
-        .nav-item.active { background: rgba(34, 211, 238, 0.2); color: var(--cyan); border-color: var(--cyan); }
-
-        .nav-item .num {
-            display: inline-block;
-            width: 20px;
-            text-align: center;
-            margin-right: 0.5rem;
-            font-weight: 700;
-        }
-
-        /* Controles */
-        #controls {
-            position: absolute;
-            bottom: 1.5rem;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 1rem;
-            z-index: 100;
-        }
-
-        .btn-nav {
-            background: var(--surface);
+        /* ================= CÓDIGO ================= */
+        pre {
+            background: #0b1224;
             border: 1px solid var(--line);
-            color: var(--text);
-            padding: 0.6rem 1.2rem;
-            border-radius: 50px;
-            cursor: pointer;
+            border-radius: 12px;
+            padding: 1.25rem;
             font-size: 0.85rem;
-            transition: 0.2s;
+            overflow-x: auto;
+            color: var(--muted);
+            margin-top: 1rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
-        .btn-nav:hover { border-color: var(--cyan); color: var(--cyan); }
+        pre code { background: none; padding: 0; color: var(--cyan); }
+
+        code {
+            background: rgba(148, 163, 184, 0.1);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: var(--cyan);
+        }
+
+        /* ================= LISTAS ================= */
+        ul {
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.8;
+            margin-left: 1.5rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        ul li { margin-bottom: 0.75rem; }
+
+        /* ================= CONCLUSIONES ================= */
+        .conclusion-box {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 2.5rem;
+            max-width: 850px;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: center;
+        }
+
+        .conclusion-box h2 { color: var(--text); margin-bottom: 1.5rem; font-size: 2rem; }
+        .conclusion-box p { color: var(--muted); font-size: 1.05rem; line-height: 1.8; margin-bottom: 1.5rem; }
+        .conclusion-box code { color: var(--cyan); }
+
+        /* ================= PREGUNTAS ================= */
+        .preguntas-box {
+            text-align: center;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .preguntas-box h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .preguntas-box .subtitle { font-size: 1.2rem; color: var(--muted); margin-bottom: 2rem; }
+
+        .contact-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: left;
+        }
+
+        .contact-card div { font-size: 0.9rem; margin-bottom: 0.75rem; }
+        .contact-card strong { color: var(--cyan); display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.25rem; }
+
+        /* ================= NAVEGACIÓN OCULTA ================= */
+        #controls, #nav {
+            display: none !important;
+        }
 
         /* Progreso */
         #progress {
@@ -269,40 +293,14 @@
             top: 0; left: 0; height: 3px;
             background: linear-gradient(90deg, var(--cyan), var(--violet));
             width: 0%;
-            z-index: 200;
+            z-index: 100;
         }
-
-        /* Código */
-        code {
-            background: rgba(148, 163, 184, 0.1);
-            padding: 0.2rem 0.4rem;
-            border-radius: 4px;
-            font-family: 'Consolas', monospace;
-            font-size: 0.8rem;
-            color: var(--cyan);
-        }
-
-        pre {
-            background: #0b1224;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 1rem;
-            font-size: 0.75rem;
-            overflow-x: auto;
-            color: var(--muted);
-            margin-top: 0.5rem;
-        }
-
-        pre code { background: none; padding: 0; color: var(--cyan); }
-
-        /* Fragmentos */
-        .fragment { opacity: 0; transition: opacity 0.3s ease; }
-        .fragment.visible { opacity: 1; }
 
         @media (max-width: 1024px) {
-            #nav { display: none; }
-            #slides { border-left: none; }
             .slide { padding: 1.5rem 2rem; }
+            .portada h1 { font-size: 2.5rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
         }
     </style>
 <style id="mejoras">
@@ -363,11 +361,6 @@ body.claro{--bg:#f3f6fc;--card:#fff;--surface:rgba(255,255,255,.88);--text:#0f1b
 
 <div id="progress"></div>
 
-<nav id="nav">
-    <h3>Contenido</h3>
-    <div id="nav-items"></div>
-</nav>
-
 <div id="slides">
     <!-- 01 Portada -->
     <div class="slide active portada" data-index="0">
@@ -423,7 +416,9 @@ body.claro{--bg:#f3f6fc;--card:#fff;--surface:rgba(255,255,255,.88);--text:#0f1b
                 <p>Saldo-Umbral-Alerta</p>
             </div>
         </div>
-        <p style="margin-top:2rem;color:var(--muted);font-size:0.85rem;">Pregunta de negocio: ¿Qué cursos necesitan difusión HOY para asegurar su apertura?</p>
+        <p style="margin-top:2rem;color:var(--muted);font-size:0.95rem;max-width:700px;margin-left:auto;margin-right:auto;">
+            <strong>Pregunta de negocio:</strong> ¿Qué cursos necesitan difusión HOY para asegurar su apertura?
+        </p>
     </div>
 
     <!-- 03 Objetivos -->
@@ -434,7 +429,9 @@ body.claro{--bg:#f3f6fc;--card:#fff;--surface:rgba(255,255,255,.88);--text:#0f1b
         </div>
         <h2>Objetivos del proyecto</h2>
         <h3 style="margin-bottom:1rem;">Objetivo general</h3>
-        <p>Implementar un sistema de información de apoyo a la decisión (DSS) basado en el patrón SUA que permita a un coordinador académico gestionar cursos, inscripciones y bajas, y determinar qué cursos necesitan difusión para asegurar su apertura.</p>
+        <p style="max-width:700px;margin-left:auto;margin-right:auto;">
+            Implementar un sistema de información de apoyo a la decisión (DSS) basado en el patrón SUA que permita a un coordinador académico gestionar cursos, inscripciones y bajas, y determinar qué cursos necesitan difusión para asegurar su apertura.
+        </p>
         <h3 style="margin-top:1.5rem;margin-bottom:1rem;">Objetivos específicos</h3>
         <div class="cards">
             <div class="card">
@@ -464,7 +461,7 @@ body.claro{--bg:#f3f6fc;--card:#fff;--surface:rgba(255,255,255,.88);--text:#0f1b
         </div>
     </div>
 
-    <!-- 04 Marco teorico SUA -->
+    <!-- 04 Marco teórico -->
     <div class="slide" data-index="3">
         <div class="slide-header">
             <span class="slide-kicker">Marco teórico</span>
@@ -505,25 +502,27 @@ body.claro{--bg:#f3f6fc;--card:#fff;--surface:rgba(255,255,255,.88);--text:#0f1b
             <span class="slide-number">5 / 14</span>
         </div>
         <h2>Arquitectura MVC (Laravel 13)</h2>
-        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;">
-            <div class="card" style="flex:1;min-width:200px;">
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem;">
+            <div class="card" style="flex:1;min-width:250px;max-width:300px;">
                 <h4 style="color:var(--green)">Modelo</h4>
-                <p style="font-size:0.85rem;">Curso, Estudiante, Inscripcion, Baja, AcademiaService</p>
+                <p style="font-size:0.9rem;">Curso, Estudiante, Inscripcion, Baja, AcademiaService</p>
             </div>
-            <div class="card" style="flex:1;min-width:200px;">
+            <div class="card" style="flex:1;min-width:250px;max-width:300px;">
                 <h4 style="color:var(--cyan)">Vista</h4>
-                <p style="font-size:0.85rem;">Blade, gestor, estudiante, dropdowns custom</p>
+                <p style="font-size:0.9rem;">Blade, gestor, estudiante, dropdowns custom</p>
             </div>
-            <div class="card" style="flex:1;min-width:200px;">
+            <div class="card" style="flex:1;min-width:250px;max-width:300px;">
                 <h4 style="color:var(--violet)">Controlador</h4>
-                <p style="font-size:0.85rem;">CursoController, EstudianteController</p>
+                <p style="font-size:0.9rem;">CursoController, EstudianteController</p>
             </div>
         </div>
         <h3 style="margin-bottom:1rem;">Flujo de datos</h3>
         <pre><code>HTTP → Controlador → AcademiaService → Modelo → PostgreSQL
                                      ↓
                               Vistas SQL (v_ocupacion, v_alertas, v_resumen)</code></pre>
-        <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">El dominio no depende de la presentación ni de la infraestructura.</p>
+        <p style="margin-top:1rem;font-size:0.9rem;color:var(--muted);max-width:700px;margin-left:auto;margin-right:auto;">
+            El dominio no depende de la presentación ni de la infraestructura.
+        </p>
     </div>
 
     <!-- 06 Casos de uso y modelo -->
@@ -585,7 +584,9 @@ Inscripcion 1-0..1 Baja</code></pre>
                 <tr><td>v_resumen</td><td>cursos_en_alerta, brecha_total, total_cursos, total_ocupadas</td></tr>
             </tbody>
         </table>
-        <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Seeder idempotente: solo siembra si la tabla estudiante está vacía (preserva datos de usuario).</p>
+        <p style="margin-top:1rem;font-size:0.9rem;color:var(--muted);max-width:700px;margin-left:auto;margin-right:auto;">
+            Seeder idempotente: solo siembra si la tabla estudiante está vacía (preserva datos de usuario).
+        </p>
     </div>
 
     <!-- 08 Endpoints -->
@@ -607,8 +608,8 @@ Inscripcion 1-0..1 Baja</code></pre>
                 <tr><td>GET</td><td>/api/resumen</td><td>H7-H8 - Panel y resumen</td></tr>
             </tbody>
         </table>
-        <div style="margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;">
-            <p style="margin:0;font-size:0.85rem;color:var(--muted);">Errores de negocio: <code>application/problem+json</code> con type, title, status, detail.</p>
+        <div style="margin-top:1rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.5rem;max-width:700px;margin-left:auto;margin-right:auto;">
+            <p style="margin:0;font-size:0.9rem;color:var(--muted);">Errores de negocio: <code>application/problem+json</code> con type, title, status, detail.</p>
         </div>
     </div>
 
@@ -632,7 +633,9 @@ Inscripcion 1-0..1 Baja</code></pre>
                 <tr><td>H8</td><td>Resumen pregunta base</td><td><span class="badge badge-media">Media</span></td></tr>
             </tbody>
         </table>
-        <p style="margin-top:1rem;font-size:0.85rem;color:var(--muted);">Metodología: ABP + Scrum personal en 9 sprints.</p>
+        <p style="margin-top:1rem;font-size:0.9rem;color:var(--muted);max-width:700px;margin-left:auto;margin-right:auto;">
+            Metodología: ABP + Scrum personal en 9 sprints.
+        </p>
     </div>
 
     <!-- 10 Vistas UI -->
@@ -645,17 +648,17 @@ Inscripcion 1-0..1 Baja</code></pre>
         <div class="cards">
             <div class="card">
                 <h4 style="color:var(--cyan)">Gestor Académico</h4>
-                <p style="font-size:0.85rem;color:var(--muted);">URL: /gestor</p>
-                <p style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem;">Resumen H8, ocupación, alertas, CRUD cursos/estudiantes, inscripciones y bajas, tarjetas de sección, filtros, ordenamiento, exportar CSV.</p>
+                <p style="font-size:0.9rem;color:var(--muted);">URL: /gestor</p>
+                <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">Resumen H8, ocupación, alertas, CRUD cursos/estudiantes, inscripciones y bajas, tarjetas de sección, filtros, ordenamiento, exportar CSV.</p>
             </div>
             <div class="card">
                 <h4 style="color:var(--violet)">Estudiante</h4>
-                <p style="font-size:0.85rem;color:var(--muted);">URL: /estudiante?cedula=...</p>
-                <p style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem;">Selector de actor ("Actuar como"), mis inscripciones, inscribirse en curso. No puede dar de baja.</p>
+                <p style="font-size:0.9rem;color:var(--muted);">URL: /estudiante?cedula=...</p>
+                <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">Selector de actor ("Actuar como"), mis inscripciones, inscribirse en curso. No puede dar de baja.</p>
             </div>
         </div>
         <h3 style="margin-top:1.5rem;margin-bottom:0.75rem;">Características UI</h3>
-        <ul style="color:var(--muted);font-size:0.9rem;line-height:1.8;margin-left:1.5rem;">
+        <ul style="color:var(--muted);font-size:0.95rem;line-height:1.8;max-width:700px;margin-left:auto;margin-right:auto;">
             <li>Diseño dark futurista (fondo #0b1224, bordes luminosos cyan)</li>
             <li>Dropdowns custom (sin selects nativos del navegador)</li>
             <li>Interacciones inmediatas (fetch + toast, sin recargas)</li>
@@ -678,8 +681,8 @@ Inscripcion 1-0..1 Baja</code></pre>
                 <tr><td>Curso C - Python Básico</td><td>15</td><td>NULL</td><td>4</td><td>NO (sin umbral)</td><td>0</td></tr>
             </tbody>
         </table>
-        <div style="margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;">
-            <p style="margin:0;font-size:0.9rem;color:var(--text);"><strong>Resumen (H8):</strong> <code>/api/resumen</code> → <code>{"cursos_en_alerta":1,"brecha_total_plazas":3,"total_cursos":3,"total_ocupadas":21}</code></p>
+        <div style="margin-top:1.5rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.5rem;max-width:700px;margin-left:auto;margin-right:auto;">
+            <p style="margin:0;font-size:0.95rem;color:var(--text);"><strong>Resumen (H8):</strong> <code>/api/resumen</code> → <code>{"cursos_en_alerta":1,"brecha_total_plazas":3,"total_cursos":3,"total_ocupadas":21}</code></p>
             <p style="margin:0.5rem 0 0;font-size:0.85rem;color:var(--muted);">Valida RN-04 (igualdad no alerta) y RN-05 (NULL sin umbral).</p>
         </div>
     </div>
@@ -690,45 +693,46 @@ Inscripcion 1-0..1 Baja</code></pre>
             <span class="slide-kicker">Conclusiones</span>
             <span class="slide-number">12 / 14</span>
         </div>
-        <h2>Conclusiones</h2>
-        <ul style="color:var(--muted);font-size:0.95rem;line-height:1.8;margin-left:1.5rem;">
-            <li class="fragment">El patrón SUA modela efectivamente el problema de apertura de cursos.</li>
-            <li class="fragment">MVC de Laravel 13 separa claramente dominio, presentación e infraestructura.</li>
-            <li class="fragment">Las vistas SQL derivadas centralizan el cálculo del saldo.</li>
-            <li class="fragment">Transacciones con <code>FOR UPDATE</code> garantizan consistencia.</li>
-            <li class="fragment">Dropdowns custom y tarjetas de sección mejoran la UX del coordinador.</li>
-            <li class="fragment">El sistema responde la pregunta base: ¿qué cursos necesitan difusión hoy?</li>
-        </ul>
+        <h2>Conclusión general</h2>
+        <div class="conclusion-box">
+            <p style="font-size:1.05rem;color:var(--muted);line-height:1.8;max-width:700px;margin:0 auto 1.5rem auto;">
+                Este proyecto desarrolló un sistema de información de apoyo a la decisión basado en el patrón Saldo-Umbral-Alerta (SUA) que responde la pregunta base del negocio: <strong>¿qué cursos necesitan difusión hoy para asegurar su apertura?</strong>
+            </p>
+            <p style="color:var(--text);font-size:1rem;line-height:1.7;max-width:700px;margin:0 auto;">
+                Se implementó en <strong>Laravel 13</strong> con <strong>PHP 8.4</strong> y <strong>PostgreSQL 18.7</strong> bajo arquitectura <strong>MVC</strong>, con contenerización mediante <strong>Docker Compose</strong>. El saldo de ocupación se deriva de eventos (inscripciones menos bajas) y nunca se almacena directamente, cumpliendo las reglas de negocio RN-01 a RN-05. El sistema incluye vistas para dos actores simulados: Coordinador Académico (gestor con CRUD completo, inscripciones y bajas) y Estudiante (inscripción y consulta de sus propias inscripciones). Las pruebas con el dataset dorado validaron correctamente los tres casos borde: curso bajo mínimo (alerta), curso en igualdad (sin alerta) y curso sin umbral (sin alerta). El sistema es funcional, ejecutable desde cero con <code>docker compose up -d --build</code>, y listo para presentar.
+            </p>
+        </div>
     </div>
 
     <!-- 13 Recomendaciones -->
     <div class="slide" data-index="12">
         <div class="slide-header">
-            <span class="slide-kicker">Recomendaciones</span>
+            <span class="slide-kicker">Recomendaciones futuras</span>
             <span class="slide-number">13 / 14</span>
         </div>
-        <h2>Recomendaciones futuras</h2>
-        <ul style="color:var(--muted);font-size:0.9rem;line-height:1.8;margin-left:1.5rem;">
-            <li class="fragment">Autenticación y autorización completa (roles coordinador/estudiante).</li>
-            <li class="fragment">Notificaciones automáticas cuando un curso entra en alerta.</li>
-            <li class="fragment">Historial de cambios de umbrales y ocupaciones (auditoría).</li>
-            <li class="fragment">Reportes exportables en PDF además de CSV.</li>
-            <li class="fragment">Despliegue en nube con HTTPS y dominio propio.</li>
-            <li class="fragment">Pruebas automatizadas (PHPUnit e integración).</li>
-            <li class="fragment">Paginación en tablas para grandes volúmenes de datos.</li>
+        <h2>Recomendaciones</h2>
+        <ul>
+            <li>Autenticación y autorización completa con roles (coordinador, estudiante) en lugar de vistas simuladas.</li>
+            <li>Notificaciones automáticas cuando un curso entra en estado de alerta.</li>
+            <li>Historial de cambios de umbrales y ocupaciones para auditoría.</li>
+            <li>Reportes exportables en PDF además de CSV para documentos oficiales.</li>
+            <li>Despliegue en nube con HTTPS y dominio propio.</li>
+            <li>Pruebas automatizadas con PHPUnit y pruebas de integración de endpoints.</li>
+            <li>Paginación en tablas para manejar grandes volúmenes de datos.</li>
         </ul>
     </div>
 
     <!-- 14 Preguntas -->
     <div class="slide portada" data-index="13">
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;">
+        <div class="preguntas-box">
             <span class="portada-badge" style="background:rgba(139, 92, 246, 0.1);border-color:rgba(139, 92, 246, 0.3);color:var(--violet);">Gracias por su atención</span>
             <h1>¿Preguntas?</h1>
-            <div class="portada-sub">SIS-0321 - Proyecto Individual P-01</div>
-            <div style="margin-top:2rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.5rem;max-width:500px;">
-                <div style="font-size:0.75rem;color:var(--cyan);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem;">Repositorio y documentación</div>
-                <div style="font-size:0.85rem;color:var(--text);">github.com/andres921498/sis0321-tito-academia-tecnica</div>
-                <div style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;">docs/Informe-Modelado-UML-Academia-Tecnica.md<br>README.md<br>docs/plantilla-proyecto.md</div>
+            <div class="subtitle">SIS-0321 - Proyecto Individual P-01</div>
+            <div class="contact-card">
+                <div><strong>Repositorio</strong>github.com/andres921498/sis0321-tito-academia-tecnica</div>
+                <div><strong>Informe UML</strong>docs/Informe-Modelado-UML-Academia-Tecnica.md</div>
+                <div><strong>README</strong>README.md</div>
+                <div><strong>Guía Trello</strong>docs/plantilla-proyecto.md</div>
             </div>
         </div>
     </div>
